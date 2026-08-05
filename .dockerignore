@@ -1,0 +1,26 @@
+# Keep the build context small and NEVER bake secrets/host artifacts into the image
+.git
+.gitignore
+.github
+
+# Secrets — the real .env (with private keys etc.) must NOT go into a public image
+.env
+.env.sqlite
+.env.backup
+
+# Host-installed deps (the image installs its own)
+vendor
+node_modules
+public/build
+
+# Local/dev noise
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+tests
+phpunit.xml
+*.md
+zakat-dump.sql
+.phpunit.result.cache
+contracts/node_modules

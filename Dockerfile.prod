@@ -1,0 +1,46 @@
+# ---- Central Zakat Management — production image (self-contained) ----
+# Code, PHP deps, and compiled front-end assets are all baked in, so the
+# published image runs anywhere with just a database + redis.
+FROM php:8.4-fpm
+
+# System dependencies (libgmp-dev is required for Ethereum secp256k1 signing)
+RUN apt-get update && apt-get install -y \
+    git curl zip unzip nginx supervisor procps \
+    libpng-dev libonig-dev libxml2-dev libzip-dev \
+    libjpeg-dev libfreetype6-dev libsqlite3-dev libgmp-dev \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd zip opcache gmp
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Node.js (to build Vite assets during image build)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
+
+# Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# Copy application source (secrets excluded via .dockerignore)
+COPY . .
+
+# Install PHP + JS dependencies, build assets, then drop node_modules to slim the image
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader \
+    && npm install \
+    && npm run build \
+    && rm -rf node_modules \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Web server + process manager + startup
+COPY docker/nginx.prod.conf /etc/nginx/sites-available/default
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/entrypoint.prod.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    && mkdir -p /var/log/supervisor
+
+EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
