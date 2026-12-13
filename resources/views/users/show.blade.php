@@ -1,91 +1,71 @@
 @extends('layouts.app')
-@section('title', $user->name)
+@section('title', 'User Details')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('users.index') }}">Users</a></li>
-    <li class="breadcrumb-item active">{{ Str::limit($user->name, 25) }}</li>
+    <li class="breadcrumb-item active">{{ $user->name }}</li>
 @endsection
 
 @section('content')
 <div class="page-header">
     <div>
-        <h2>{{ $user->name }}</h2>
-        <p class="page-subtitle">প্রশাসনিক কর্মকর্তার প্রোফাইল বিবরণ</p>
+        <h2>Staff Details</h2>
+        <p class="page-subtitle">প্রশাসনিক কর্মকর্তার বিস্তারিত প্রোফাইল</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('users.index') }}" class="btn btn-czm-outline"><i class="bi bi-arrow-left me-1"></i>Back</a>
-        <a href="{{ route('users.edit', $user) }}" class="btn btn-czm-primary"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+        <a href="{{ route('users.edit', $user) }}" class="btn btn-czm-primary"><i class="bi bi-pencil me-1"></i>Edit User</a>
+        <a href="{{ route('users.index') }}" class="btn btn-czm-outline"><i class="bi bi-arrow-left me-1"></i>Back to Users</a>
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Left column: Profile Summary Card -->
-    <div class="col-lg-5">
+<div class="row justify-content-center">
+    <div class="col-xl-8">
         <div class="glass-card">
-            <div class="card-header text-center py-4 border-bottom border-secondary">
-                <div class="avatar-icon bg-secondary text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:90px; height:90px; font-size:3rem; border: 3px solid var(--czm-primary);">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-                <h4 class="text-white mb-1">{{ $user->name }}</h4>
-                <p class="text-muted small mb-3">{{ $user->email }}</p>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="text-white mb-0"><i class="bi bi-person-badge me-2 text-primary"></i>Profile: {{ $user->name }}</h5>
                 <span class="badge-status {{ $user->status }}">{{ ucfirst($user->status) }}</span>
             </div>
             <div class="card-body">
-                <ul class="list-group list-group-flush bg-transparent border-0">
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>User Type:</span>
-                        <span class="text-white text-capitalize fw-semibold">{{ $user->user_type }}</span>
-                    </li>
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>Mobile Contact:</span>
-                        <span class="text-white fw-semibold">{{ $user->mobile ?: 'Not Specified' }}</span>
-                    </li>
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>Language Locale:</span>
-                        <span class="text-white text-uppercase">{{ $user->locale ?: 'bn' }}</span>
-                    </li>
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>Account Created:</span>
-                        <span class="text-white">{{ $user->created_at->format('F d, Y') }}</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">Full Name</label>
+                        <div class="fs-5 text-white fw-semibold">{{ $user->name }}</div>
+                    </div>
 
-    <!-- Right column: Role and Access Logs Card -->
-    <div class="col-lg-7">
-        <!-- Security Roles -->
-        <div class="glass-card mb-4">
-            <div class="card-header">
-                <h5 class="text-white mb-0"><i class="bi bi-shield-lock me-2 text-primary"></i>Assigned Security Roles</h5>
-            </div>
-            <div class="card-body">
-                <div class="d-flex flex-wrap gap-2">
-                    @forelse($user->roles as $role)
-                        <span class="badge bg-primary text-uppercase px-3 py-2 fs-6">{{ $role->name }}</span>
-                    @empty
-                        <span class="text-muted">No security roles are currently assigned to this account.</span>
-                    @endforelse
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">Email Address</label>
+                        <div class="fs-6 text-white">{{ $user->email }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">Mobile Number</label>
+                        <div class="fs-6 text-white">{{ $user->mobile ?: 'N/A' }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">User Type</label>
+                        <div class="fs-6 text-white text-uppercase">{{ $user->user_type }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">Assigned Roles</label>
+                        <div>
+                            @forelse($user->roles as $role)
+                                <span class="badge bg-primary text-uppercase">{{ $role->name }}</span>
+                            @empty
+                                <span class="text-muted small">No roles assigned</span>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="text-muted small d-block mb-1">Joined Date</label>
+                        <div class="fs-6 text-white">{{ $user->created_at->format('Y-m-d H:i') }}</div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Login and connection parameters -->
-        <div class="glass-card">
-            <div class="card-header">
-                <h5 class="text-white mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Access Logs & Metadata</h5>
-            </div>
-            <div class="card-body">
-                <ul class="list-group list-group-flush bg-transparent border-0">
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>Last Login Time:</span>
-                        <span class="text-white">{{ $user->last_login_at ? \Carbon\Carbon::parse($user->last_login_at)->format('Y-m-d H:i') : 'No records' }}</span>
-                    </li>
-                    <li class="list-group-item bg-transparent text-secondary border-secondary px-0 d-flex justify-content-between">
-                        <span>Last Known IP:</span>
-                        <span class="text-white font-monospace">{{ $user->last_login_ip ?: 'Not recorded' }}</span>
-                    </li>
-                </ul>
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary">
+                    <a href="{{ route('users.edit', $user) }}" class="btn btn-czm-primary"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+                </div>
             </div>
         </div>
     </div>

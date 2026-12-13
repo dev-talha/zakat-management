@@ -6,8 +6,10 @@ use App\Models\CaseRecord;
 use App\Models\CaseNote;
 use App\Models\Volunteer;
 use App\Models\ZakatVerification;
+use App\Services\MLScoringService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -89,6 +91,26 @@ class VolunteerVerificationController extends Controller
         $case->save();
 
         $case->beneficiary->update(['status' => 'under_review']);
+
+        // Auto-rescore with ML service if verified positively
+        if (in_array($data['recommendation'], ['approve', 'reduce_amount']) && $case->beneficiary) {
+            try {
+                $mlService = app(MLScoringService::class);
+                $cat = $case->beneficiary->zakat_category ?? 'fakir';
+                $scoringResult = $mlService->predictPriorityScore($case->beneficiary, $cat);
+                $score = (float) $scoringResult['score'];
+
+                $case->beneficiary->update([
+                    'ml_priority_score'      => $score,
+                    'ml_model_version'       => $scoringResult['version'],
+                    'ml_feature_vector_json' => $scoringResult['feature_vector'],
+                    'vulnerability_score'    => (int) round($score),
+                    'ai_score'               => (int) round($score),
+                ]);
+            } catch (\Throwable $e) {
+                Log::warning('VolunteerVerification ML auto-rescore failed: ' . $e->getMessage());
+            }
+        }
 
         ZakatVerification::updateOrCreate(
             ['case_id' => $case->id, 'volunteer_id' => $vol->id],

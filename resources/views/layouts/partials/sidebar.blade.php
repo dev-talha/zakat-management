@@ -107,7 +107,7 @@
                 </a>
             </li>
 
-            @canany(['users.view', 'settings.view', 'branches.view'])
+            @canany(['users.view', 'settings.view', 'branches.view', 'audit.view'])
             <li class="nav-section">প্রশাসন / Admin</li>
             @can('users.view')
             <li class="nav-item">
@@ -134,6 +134,12 @@
             </li>
             @endcan
             @can('audit.view')
+            <li class="nav-item">
+                <a href="{{ route('admin.fraud.index') }}" class="nav-link {{ request()->routeIs('admin.fraud.*') ? 'active' : '' }}">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Fraud Guard</span>
+                </a>
+            </li>
             <li class="nav-item">
                 <a href="{{ route('audit.index') }}" class="nav-link {{ request()->routeIs('audit.*') ? 'active' : '' }}">
                     <i class="bi bi-shield-check"></i>

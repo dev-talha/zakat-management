@@ -6,13 +6,14 @@
 <style>
     .payment-hero { background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%); padding: 60px 0 40px; border-bottom: 1px solid #e5e7eb; }
     .payment-section { background: white; border: 1px solid #e5e7eb; border-radius: 20px; padding: 36px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 24px; }
-    .gateway-card { border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; position: relative; }
+    .gateway-card { border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; position: relative; background: #fff; }
     .gateway-card:hover { border-color: #3b82f6; background: #eff6ff; }
-    .gateway-card.selected { border-color: #3b82f6; background: #eff6ff; }
-    .gateway-card img { height: 40px; object-fit: contain; margin-bottom: 10px; }
-    .gateway-card span { display: block; font-weight: 600; font-size: 0.875rem; color: #374151; }
-    .gateway-card .check-icon { position: absolute; top: 10px; right: 10px; color: #3b82f6; font-size: 1.2rem; display: none; }
+    .gateway-card.selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
+    .gateway-card img { height: 38px; object-fit: contain; margin-bottom: 8px; }
+    .gateway-card span { display: block; font-weight: 700; font-size: 0.92rem; color: #1f2937; }
+    .gateway-card .check-icon { position: absolute; top: 10px; right: 10px; color: #2563eb; font-size: 1.25rem; display: none; }
     .gateway-card.selected .check-icon { display: block; }
+    .gateway-badge { position: absolute; top: 8px; left: 8px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; }
     .amount-input-group { position: relative; }
     .amount-input-group span { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 700; color: #111827; }
     .amount-input-group input { font-size: 2rem; font-weight: 800; padding-left: 50px; height: 80px; text-align: center; color: #0d6e3f; }
@@ -41,6 +42,27 @@
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 
+                @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                @endif
+
+                @if(session('warning'))
+                <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('warning') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                @endif
+
+                @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-x-circle-fill me-2"></i> {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                @endif
+
                 @if($errors->any())
                 <div class="pub-alert pub-alert-error mb-4">
                     <i class="bi bi-exclamation-circle-fill"></i>
@@ -69,14 +91,29 @@
 
                     {{-- Payment Method --}}
                     <div class="payment-section">
-                        <h4 style="font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;"><i class="bi bi-credit-card-2-front text-primary"></i> 2. Select Payment Method</h4>
+                        <h4 style="font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;"><i class="bi bi-credit-card-2-front text-primary"></i> 2. Select Payment Gateway</h4>
                         <div class="row g-3">
-                            <div class="col-6 col-md-4">
-                                <div class="gateway-card selected" onclick="selectGateway('bkash', this)">
+                            {{-- SSLCommerz Gateway --}}
+                            <div class="col-sm-6">
+                                <div class="gateway-card selected" onclick="selectGateway('sslcommerz', this)">
+                                    <span class="gateway-badge bg-primary text-white">Cards / MFS / NetBanking</span>
                                     <i class="bi bi-check-circle-fill check-icon"></i>
-                                    <img src="{{ asset('bkash.svg') }}" alt="bKash" style="height:40px; margin-bottom:10px;">
-                                    <span>bKash</span>
-                                    <input type="radio" name="payment_gateway" value="bkash" style="display:none;" checked>
+                                    <img src="{{ asset('sslcommerz.svg') }}" alt="SSLCommerz" style="height:38px; margin-top:12px; margin-bottom:8px;">
+                                    <span>SSLCommerz</span>
+                                    <small class="text-muted d-block" style="font-size:0.75rem;">Visa, Mastercard, bKash, Nagad, DBBL Nexus</small>
+                                    <input type="radio" name="payment_gateway" value="sslcommerz" style="display:none;" checked>
+                                </div>
+                            </div>
+
+                            {{-- bKash Direct Gateway --}}
+                            <div class="col-sm-6">
+                                <div class="gateway-card" onclick="selectGateway('bkash', this)">
+                                    <span class="gateway-badge bg-danger text-white">bKash Direct</span>
+                                    <i class="bi bi-check-circle-fill check-icon"></i>
+                                    <img src="{{ asset('bkash.svg') }}" alt="bKash" style="height:38px; margin-top:12px; margin-bottom:8px;">
+                                    <span>bKash Checkout</span>
+                                    <small class="text-muted d-block" style="font-size:0.75rem;">Tokenized Instant Wallet Payment</small>
+                                    <input type="radio" name="payment_gateway" value="bkash" style="display:none;">
                                 </div>
                             </div>
                         </div>
@@ -108,7 +145,7 @@
                     <button type="submit" style="background:linear-gradient(135deg,#0d6e3f,#065f46);color:white;border:none;width:100%;padding:20px;border-radius:16px;font-weight:800;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(13,110,63,0.3);">
                         <i class="bi bi-shield-lock-fill"></i> Proceed to Secure Payment
                     </button>
-                    <p class="text-center mt-3 text-muted small"><i class="bi bi-lock-fill"></i> Your payment is secure and encrypted.</p>
+                    <p class="text-center mt-3 text-muted small"><i class="bi bi-lock-fill"></i> 100% Secure, encrypted, and Shariah-compliant.</p>
 
                 </form>
             </div>
@@ -122,13 +159,8 @@
     function selectGateway(value, el) {
         document.querySelectorAll('.gateway-card').forEach(c => c.classList.remove('selected'));
         el.classList.add('selected');
-        el.querySelector('input[type="radio"]').checked = true;
-    }
-
-    // Auto-select first if none selected
-    if(!document.querySelector('input[name="payment_gateway"]:checked')) {
-        const firstGateway = document.querySelector('.gateway-card');
-        if(firstGateway) selectGateway('bkash', firstGateway);
+        const radio = el.querySelector('input[type="radio"]');
+        if(radio) radio.checked = true;
     }
 </script>
 @endpush

@@ -89,21 +89,52 @@ class DistributionEngineService
 
     // ─── Scoring Helpers ────────────────────────────────────────────────────────
 
+    /**
+     * Calculate vulnerability score (Max 30 points).
+     * Directly driven by the trained XGBoost ML Priority Score (0-100 scale).
+     */
     private function calculateVulnerabilityScore(Beneficiary $beneficiary): float
     {
-        // Max 30. Calculate based on income, dependents, disability etc.
-        // For implementation, let's assign a base score based on simple logic
-        $score = 15;
-        if ($beneficiary->marital_status === 'widowed') $score += 10;
-        if ($beneficiary->is_disabled ?? false) $score += 10;
-        return min(30, $score);
+        if (!empty($beneficiary->ml_priority_score)) {
+            return round(((float) $beneficiary->ml_priority_score / 100.0) * 30.0, 2);
+        }
+
+        // Auto-predict on the fly if not yet computed
+        try {
+            $mlService = app(MLScoringService::class);
+            $cat = $beneficiary->zakat_category ?? 'fakir';
+            $res = $mlService->predictPriorityScore($beneficiary, $cat);
+            $beneficiary->update([
+                'ml_priority_score'      => $res['score'],
+                'ml_model_version'       => $res['version'],
+                'ml_feature_vector_json' => $res['feature_vector'],
+                'vulnerability_score'    => (int) round($res['score']),
+                'ai_score'               => (int) round($res['score']),
+            ]);
+            return round(((float) $res['score'] / 100.0) * 30.0, 2);
+        } catch (\Throwable $e) {
+            $score = 15.0;
+            if ($beneficiary->marital_status === 'widowed') $score += 8.0;
+            if (($beneficiary->has_disability_flag ?? 'no') === 'yes') $score += 7.0;
+            return min(30.0, $score);
+        }
     }
 
+    /**
+     * Calculate Shariah Category Weight (Max 20 points).
+     */
     private function calculateCategoryWeight(Beneficiary $beneficiary): float
     {
-        // Max 20. Find category logic. 
-        // e.g. Fuqara = 20, Masakin = 15
-        return 15; // default
+        $cat = strtolower($beneficiary->zakat_category ?? 'fakir');
+        return match ($cat) {
+            'fakir', 'fuqara' => 20.0,
+            'miskin', 'masakin' => 18.0,
+            'gharimin' => 17.0,
+            'ibn_us_sabil' => 16.0,
+            'fi_sabilillah' => 15.0,
+            'muallaf', 'muallafat_ul_qulub' => 15.0,
+            default => 15.0,
+        };
     }
 
     private function calculateWaitingTimeScore(Beneficiary $beneficiary): float

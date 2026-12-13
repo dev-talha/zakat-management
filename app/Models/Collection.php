@@ -48,12 +48,33 @@ class Collection extends Model
     public function payment() { return $this->hasOne(Payment::class); }
     public function collector() { return $this->belongsTo(User::class, 'collected_by'); }
 
+    /**
+     * Generate unique sequential receipt number with collision avoidance.
+     */
     public static function generateReceiptNo(): string
     {
         $prefix = 'CZM-' . date('Y') . '-';
-        $last = static::where('receipt_no', 'like', $prefix . '%')
-            ->orderBy('receipt_no', 'desc')->value('receipt_no');
-        $num = $last ? (int)substr($last, strlen($prefix)) + 1 : 1;
-        return $prefix . str_pad($num, 8, '0', STR_PAD_LEFT);
+
+        // Query with trashed records to avoid unique constraint collisions
+        $last = static::withTrashed()
+            ->where('receipt_no', 'like', $prefix . '%')
+            ->orderByDesc('receipt_no')
+            ->value('receipt_no');
+
+        $num = 1;
+        if ($last) {
+            $suffix = substr($last, strlen($prefix));
+            $num = is_numeric($suffix) ? ((int) $suffix + 1) : (static::withTrashed()->count() + 1);
+        }
+
+        $candidate = $prefix . str_pad((string) $num, 8, '0', STR_PAD_LEFT);
+
+        // Safety loop: ensure receipt candidate does not exist in active OR trashed rows
+        while (static::withTrashed()->where('receipt_no', $candidate)->exists()) {
+            $num++;
+            $candidate = $prefix . str_pad((string) $num, 8, '0', STR_PAD_LEFT);
+        }
+
+        return $candidate;
     }
 }

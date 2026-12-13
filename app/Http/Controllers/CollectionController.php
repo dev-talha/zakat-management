@@ -48,7 +48,7 @@ class CollectionController extends Controller
 
         // Post to fund ledger for validated cash
         if ($collection->status === 'validated') {
-            $fund = Fund::where('type', $collection->fund_type)->first();
+            $fund = Fund::where('type', $collection->fund_type)->first() ?? Fund::where('code', strtoupper($collection->fund_type))->first();
             if ($fund) {
                 FundLedger::create([
                     'fund_id' => $fund->id,

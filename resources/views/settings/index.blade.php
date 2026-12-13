@@ -323,50 +323,91 @@
                     <!-- Payment Gateways Tab -->
                     <div class="tab-pane fade" id="payment" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="text-primary mb-0"><i class="bi bi-credit-card-fill me-2"></i>পেমেন্ট গেটওয়ে সেটিংস</h5>
-                            <div class="form-check form-switch pt-2">
-                                <input type="hidden" name="payment__sandbox_mode" value="0">
-                                <input class="form-check-input bg-warning border-0" type="checkbox" name="payment__sandbox_mode" value="1" id="sandboxSwitch" {{ Setting::getValue('payment', 'sandbox_mode', true) ? 'checked' : '' }}>
-                                <label class="form-check-label text-warning" for="sandboxSwitch"><i class="bi bi-bug me-1"></i> Sandbox (Test Mode)</label>
+                            <div>
+                                <h5 class="text-primary mb-1"><i class="bi bi-credit-card-fill me-2"></i>পেমেন্ট গেটওয়ে সেটিংস (Payment Gateway Settings)</h5>
+                                <p class="text-muted small mb-0">bKash এবং SSLCommerz গেটওয়ের স্যান্ডবক্স ও লাইভ ক্রেডেনশিয়াল সুপার অ্যাডমিন প্যানেল থেকে কনফিগার করুন।</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-secondary">Global Switch:</span>
+                                <div class="form-check form-switch pt-1">
+                                    <input type="hidden" name="payment__sandbox_mode" value="0">
+                                    <input class="form-check-input bg-warning border-0" type="checkbox" name="payment__sandbox_mode" value="1" id="sandboxSwitch" {{ Setting::getValue('payment', 'sandbox_mode', true) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-warning fw-bold small" for="sandboxSwitch"><i class="bi bi-bug me-1"></i> Global Sandbox</label>
+                                </div>
                             </div>
                         </div>
+
                         <div class="row g-4">
-                            <div class="col-12"><h6 class="border-bottom pb-2"><img src="https://scripts.sandbox.bka.sh/favicon.ico" width="20" class="me-2 rounded">bKash Configuration</h6></div>
-                            <div class="col-md-4">
-                                <label class="form-label">App Key</label>
-                                <input type="text" name="payment__bkash_app_key" class="form-control" value="{{ Setting::getValue('payment', 'bkash_app_key', '') }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">App Secret</label>
-                                <input type="password" name="payment__bkash_app_secret" class="form-control" value="{{ Setting::getValue('payment', 'bkash_app_secret', '') }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Username</label>
-                                <input type="text" name="payment__bkash_username" class="form-control" value="{{ Setting::getValue('payment', 'bkash_username', '') }}">
+                            <!-- SSLCommerz Gateway Card -->
+                            <div class="col-12">
+                                <div class="p-3 border rounded-3 bg-light shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-primary px-3 py-2 fs-6">SSLCOMMERZ</span>
+                                            <strong class="text-dark">SSLCommerz Hosted Checkout (Cards, MFS, NetBanking)</strong>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input type="hidden" name="payment__ssl_sandbox_mode" value="0">
+                                            <input class="form-check-input" type="checkbox" name="payment__ssl_sandbox_mode" value="1" id="sslSandboxSwitch" {{ Setting::getValue('payment', 'ssl_sandbox_mode', Setting::getValue('payment', 'sandbox_mode', true)) ? 'checked' : '' }}>
+                                            <label class="form-check-label small fw-semibold text-primary" for="sslSandboxSwitch">Sandbox (Test Mode)</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Store ID <span class="text-danger">*</span></label>
+                                            <input type="text" name="payment__ssl_store_id" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'ssl_store_id', 'testbox') }}" placeholder="testbox বা আপনার স্যান্ডবক্স/লাইভ Store ID" required>
+                                            <div class="form-text small">স্যান্ডবক্স ডিফল্ট: <code>testbox</code>। আপনার নিজস্ব অ্যাকাউন্ট থাকলে সেই Store ID বসান।</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Store Password <span class="text-danger">*</span></label>
+                                            <input type="text" name="payment__ssl_store_password" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'ssl_store_password', 'qwerty') }}" placeholder="qwerty বা আপনার Store Password" required>
+                                            <div class="form-text small">স্যান্ডবক্স ডিফল্ট: <code>qwerty</code>।</div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center justify-content-between">
+                                                <span><i class="bi bi-info-circle-fill me-1"></i> নিজের ফ্রি স্যান্ডবক্স অ্যাডমিন ড্যাশবোর্ড ও ট্রানজ্যাকশন হিস্ট্রি পাওয়ার জন্য SSLCommerz-এ রেজিস্ট্রেশন করুন।</span>
+                                                <a href="https://developer.sslcommerz.com/registration/" target="_blank" class="btn btn-sm btn-outline-primary fw-bold text-nowrap ms-2"><i class="bi bi-box-arrow-up-right me-1"></i>Get Free Sandbox Account</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="col-12 mt-4"><h6 class="border-bottom pb-2"><img src="https://nagad.com.bd/favicon.ico" width="20" class="me-2 rounded">Nagad Configuration</h6></div>
-                            <div class="col-md-4">
-                                <label class="form-label">Merchant ID</label>
-                                <input type="text" name="payment__nagad_merchant_id" class="form-control" value="{{ Setting::getValue('payment', 'nagad_merchant_id', '') }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Merchant Number</label>
-                                <input type="text" name="payment__nagad_merchant_number" class="form-control" value="{{ Setting::getValue('payment', 'nagad_merchant_number', '') }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Public/Private Key</label>
-                                <input type="password" name="payment__nagad_key" class="form-control" value="{{ Setting::getValue('payment', 'nagad_key', '') }}" placeholder="Key configuration">
-                            </div>
+                            <!-- bKash Gateway Card -->
+                            <div class="col-12">
+                                <div class="p-3 border rounded-3 bg-light shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-danger px-3 py-2 fs-6">bKash</span>
+                                            <strong class="text-dark">bKash Direct Tokenized Checkout</strong>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input type="hidden" name="payment__bkash_sandbox_mode" value="0">
+                                            <input class="form-check-input" type="checkbox" name="payment__bkash_sandbox_mode" value="1" id="bkashSandboxSwitch" {{ Setting::getValue('payment', 'bkash_sandbox_mode', Setting::getValue('payment', 'sandbox_mode', true)) ? 'checked' : '' }}>
+                                            <label class="form-check-label small fw-semibold text-danger" for="bkashSandboxSwitch">Sandbox (Test Mode)</label>
+                                        </div>
+                                    </div>
 
-                            <div class="col-12 mt-4"><h6 class="border-bottom pb-2"><i class="bi bi-bank me-2 text-primary"></i>SSLCommerz Configuration</h6></div>
-                            <div class="col-md-6">
-                                <label class="form-label">Store ID</label>
-                                <input type="text" name="payment__ssl_store_id" class="form-control" value="{{ Setting::getValue('payment', 'ssl_store_id', '') }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Store Password</label>
-                                <input type="password" name="payment__ssl_store_password" class="form-control" value="{{ Setting::getValue('payment', 'ssl_store_password', '') }}">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Username</label>
+                                            <input type="text" name="payment__bkash_username" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'bkash_username', config('bkash.username', '01770618567')) }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Password</label>
+                                            <input type="text" name="payment__bkash_password" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'bkash_password', config('bkash.password', '')) }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">App Key</label>
+                                            <input type="text" name="payment__bkash_app_key" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'bkash_app_key', config('bkash.app_key', '')) }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">App Secret</label>
+                                            <input type="text" name="payment__bkash_app_secret" class="form-control font-monospace" value="{{ Setting::getValue('payment', 'bkash_app_secret', config('bkash.app_secret', '')) }}">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

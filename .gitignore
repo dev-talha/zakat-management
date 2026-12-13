@@ -18,3 +18,8 @@
 zakat-backup.sql
 zakat-dump.sql
 .claude/
+
+# ML Engine virtual env & artifacts
+ml_engine/venv/
+ml_engine/__pycache__/
+ml_engine/*.pptx

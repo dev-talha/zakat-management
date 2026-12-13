@@ -1,0 +1,51 @@
+{
+    "model_name": "XGBoost Regressor (12-Feature Compact Engineered)",
+    "model_version": "v2.0.0-compact12",
+    "feature_count": 12,
+    "features": [
+        "Income_Coverage_Ratio",
+        "Monthly_Deficit_BDT",
+        "Per_Capita_Income_BDT",
+        "Dependency_Ratio",
+        "Medical_Cost_Burden_Ratio",
+        "Unpayable_Debt_Ratio",
+        "Accessible_Asset_Per_Person_BDT",
+        "Food_Security_Status",
+        "Living_Arrangement",
+        "Has_Disability",
+        "Has_Serious_Illness",
+        "Debt_Repayment_Capacity"
+    ],
+    "numerical_features": [
+        "Income_Coverage_Ratio",
+        "Monthly_Deficit_BDT",
+        "Per_Capita_Income_BDT",
+        "Dependency_Ratio",
+        "Medical_Cost_Burden_Ratio",
+        "Unpayable_Debt_Ratio",
+        "Accessible_Asset_Per_Person_BDT"
+    ],
+    "categorical_features": [
+        "Food_Security_Status",
+        "Living_Arrangement",
+        "Has_Disability",
+        "Has_Serious_Illness",
+        "Debt_Repayment_Capacity"
+    ],
+    "ablation_study": {
+        "full_28_features": {
+            "count": 28,
+            "MAE": 2.429,
+            "RMSE": 3.551,
+            "R2": 0.9806,
+            "CV_R2": 0.9631
+        },
+        "compact_12_features": {
+            "count": 12,
+            "MAE": 2.413,
+            "RMSE": 3.608,
+            "R2": 0.98,
+            "CV_R2": 0.9667
+        }
+    }
+}

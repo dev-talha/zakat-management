@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40">
+  <rect width="160" height="40" rx="8" fill="#003366" />
+  <g fill="#FFFFFF">
+    <text x="14" y="26" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="16" fill="#00c0f3" letter-spacing="0.5">SSL</text>
+    <text x="47" y="26" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="15" fill="#FFFFFF" letter-spacing="0.2">COMMERZ</text>
+  </g>
+  <circle cx="145" cy="20" r="4" fill="#00c0f3" />
+</svg>

@@ -81,6 +81,11 @@ Route::post('/pay', [\App\Http\Controllers\PublicPaymentController::class, 'proc
 Route::get('/pay/bkash/callback', [\App\Http\Controllers\PublicPaymentController::class, 'bkashCallback'])->name('payment.bkash.callback');
 Route::get('/pay/success/{receipt}', [\App\Http\Controllers\PublicPaymentController::class, 'success'])->name('payment.success');
 
+Route::post('/pay/sslcommerz/success', [\App\Http\Controllers\PublicPaymentController::class, 'sslcommerzSuccess'])->name('payment.sslcommerz.success');
+Route::post('/pay/sslcommerz/fail', [\App\Http\Controllers\PublicPaymentController::class, 'sslcommerzFail'])->name('payment.sslcommerz.fail');
+Route::post('/pay/sslcommerz/cancel', [\App\Http\Controllers\PublicPaymentController::class, 'sslcommerzCancel'])->name('payment.sslcommerz.cancel');
+Route::post('/pay/sslcommerz/ipn', [\App\Http\Controllers\PublicPaymentController::class, 'sslcommerzIpn'])->name('payment.sslcommerz.ipn');
+
 Route::get('/r/{code}', [\App\Http\Controllers\PublicReferralController::class, 'orgLink'])->name('referral.org');
 Route::get('/v/{code}', [\App\Http\Controllers\PublicReferralController::class, 'volunteerLink'])->name('referral.volunteer');
 Route::get('/leaderboard', [\App\Http\Controllers\PublicReferralController::class, 'leaderboard'])->name('leaderboard');
@@ -161,7 +166,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('reports/export/{type}', [ReportController::class, 'export'])->name('reports.export');
     
     // Users & Roles
-    Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('users', UserController::class);
     // Route::resource('roles', \App\Http\Controllers\RoleController::class)->except(['show']);
 
     // Partner Management
@@ -182,6 +187,11 @@ Route::middleware(['auth'])->group(function () {
 
     // Audit
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+
+    // Fraud Guard Dashboard
+    Route::get('admin/fraud-guard', [\App\Http\Controllers\AdminFraudController::class, 'index'])->name('admin.fraud.index');
+    Route::post('admin/fraud-guard/alerts/{alert}/resolve', [\App\Http\Controllers\AdminFraudController::class, 'resolveAlert'])->name('admin.fraud.resolve');
+    Route::post('admin/fraud-guard/beneficiaries/{beneficiary}/blacklist', [\App\Http\Controllers\AdminFraudController::class, 'blacklistBeneficiary'])->name('admin.fraud.blacklist');
 
     // Blockchain Ledger (on-chain anchors)
     Route::get('blockchain-ledger', [\App\Http\Controllers\BlockchainLedgerController::class, 'index'])->name('blockchain.ledger');
