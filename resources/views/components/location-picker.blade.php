@@ -15,8 +15,8 @@
 @endphp
 
 <div class="geo-picker"
-     data-divisions-url="{{ route('geo.divisions') }}"
-     data-children-url="{{ url('/geo/areas') }}"
+     data-divisions-url="{{ route('geo.divisions', [], false) }}"
+     data-children-url="/geo/areas"
      data-emit-ids="{{ $emitIds ? '1' : '0' }}"
      data-old-division="{{ $oldDivision }}"
      data-old-district="{{ $oldDistrict }}"
