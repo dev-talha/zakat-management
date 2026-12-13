@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="ltr" data-bs-theme="dark">
+<html lang="{{ app()->getLocale() }}" dir="ltr" data-bs-theme="@yield('theme', 'dark')" @hasSection('theme') data-theme-locked="1" @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

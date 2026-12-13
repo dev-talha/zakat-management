@@ -21,9 +21,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ===== Theme Toggle =====
     const themeToggle = document.getElementById('themeToggle');
+    const isThemeLocked = document.documentElement.hasAttribute('data-theme-locked');
     const savedTheme = localStorage.getItem('czm-theme') || 'dark';
-    document.documentElement.setAttribute('data-bs-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+    if (!isThemeLocked) {
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+    }
 
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {

@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Login')
+@section('theme', 'light')
 
 @section('content')
 <div class="auth-wrapper py-5" style="overflow-y: auto; align-items: flex-start;">
