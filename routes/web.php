@@ -71,6 +71,9 @@ Route::post('/volunteer/register', [\App\Http\Controllers\PublicVolunteerControl
 Route::get('/volunteer/dashboard', [\App\Http\Controllers\PublicVolunteerController::class, 'dashboard'])
     ->middleware('auth')
     ->name('volunteer.dashboard');
+Route::put('/volunteer/profile', [\App\Http\Controllers\PublicVolunteerController::class, 'updateProfile'])
+    ->middleware('auth')
+    ->name('volunteer.profile.update');
 
 // ── Organization Portal ──
 Route::get('/organization/register', [\App\Http\Controllers\PublicOrganizationController::class, 'create'])->name('organization.register');
