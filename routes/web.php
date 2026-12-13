@@ -55,6 +55,15 @@ Route::post('/donor/register', [\App\Http\Controllers\PublicDonorController::cla
 Route::get('/donor/dashboard', [\App\Http\Controllers\PublicDonorController::class, 'dashboard'])
     ->middleware('auth')
     ->name('donor.dashboard');
+Route::put('/donor/profile', [\App\Http\Controllers\PublicDonorController::class, 'updateProfile'])
+    ->middleware('auth')
+    ->name('donor.profile.update');
+Route::post('/donor/reminder', [\App\Http\Controllers\PublicDonorController::class, 'updateReminder'])
+    ->middleware('auth')
+    ->name('donor.reminder.update');
+Route::get('/donor/certificate', [\App\Http\Controllers\PublicDonorController::class, 'certificate'])
+    ->middleware('auth')
+    ->name('donor.certificate');
 
 // ── Volunteer Portal ──
 Route::get('/volunteer/register', [\App\Http\Controllers\PublicVolunteerController::class, 'create'])->name('volunteer.register');
