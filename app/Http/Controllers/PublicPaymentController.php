@@ -36,9 +36,10 @@ class PublicPaymentController extends Controller
             }
         }
 
-        $sslSandbox = config('sslcommerz.sandbox', true);
+        $sslSandbox   = app(SSLCommerzService::class)->isSandbox();
+        $bkashSandbox = app(BkashService::class)->isSandbox();
 
-        return view('public.payment.zakat', compact('amount', 'refCode', 'refType', 'refName', 'sslSandbox'));
+        return view('public.payment.zakat', compact('amount', 'refCode', 'refType', 'refName', 'sslSandbox', 'bkashSandbox'));
     }
 
     /**

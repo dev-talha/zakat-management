@@ -120,8 +120,9 @@
                             </div>
                         </div>
 
-                        {{-- Hidden / Collapsible Sandbox Test Credentials (Academic Demo) --}}
-                        <div class="mt-3 pt-2">
+                        {{-- Hidden / Collapsible Sandbox Test Credentials (Only shown when selected gateway is in Sandbox mode) --}}
+                        @if($sslSandbox || $bkashSandbox)
+                        <div class="mt-3 pt-2" id="sandboxCredsWrapper" style="{{ $sslSandbox ? '' : 'display:none;' }}">
                             <button type="button"
                                     class="btn btn-sm btn-link text-decoration-none p-0 d-inline-flex align-items-center gap-1"
                                     style="font-size:0.8rem;color:#64748b;font-weight:600;"
@@ -133,6 +134,7 @@
                             </button>
 
                             <div id="testCredsBox" style="display:none;margin-top:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:14px 16px;">
+                                @if($sslSandbox)
                                 {{-- SSLCommerz Sandbox Creds --}}
                                 <div id="sslCredsPanel">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
@@ -171,7 +173,9 @@
                                         On SSLCommerz sandbox checkout, you can also directly click <strong>Success</strong> under Mobile Banking / NetBanking.
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($bkashSandbox)
                                 {{-- bKash Sandbox Creds --}}
                                 <div id="bkashCredsPanel" style="display:none;">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
@@ -201,8 +205,10 @@
                                         </div>
                                     </div>
                                 </div>
+                                @endif
                             </div>
                         </div>
+                        @endif
                     </div>
 
                     {{-- Payer Info --}}
@@ -242,18 +248,25 @@
 
 @push('scripts')
 <script>
+    const sandboxState = {
+        sslcommerz: {{ $sslSandbox ? 'true' : 'false' }},
+        bkash: {{ $bkashSandbox ? 'true' : 'false' }}
+    };
+
     function selectGateway(value, el) {
         document.querySelectorAll('.gateway-card').forEach(c => c.classList.remove('selected', 'selected-bkash'));
         el.classList.add(value === 'bkash' ? 'selected-bkash' : 'selected');
         const radio = el.querySelector('input[type="radio"]');
         if(radio) radio.checked = true;
 
+        const wrapper = document.getElementById('sandboxCredsWrapper');
         const sslPanel = document.getElementById('sslCredsPanel');
         const bkashPanel = document.getElementById('bkashCredsPanel');
-        if (sslPanel && bkashPanel) {
-            sslPanel.style.display = value === 'bkash' ? 'none' : 'block';
-            bkashPanel.style.display = value === 'bkash' ? 'block' : 'none';
+        if (wrapper) {
+            wrapper.style.display = sandboxState[value] ? 'block' : 'none';
         }
+        if (sslPanel) sslPanel.style.display = (value === 'sslcommerz' && sandboxState.sslcommerz) ? 'block' : 'none';
+        if (bkashPanel) bkashPanel.style.display = (value === 'bkash' && sandboxState.bkash) ? 'block' : 'none';
     }
 
     function toggleTestCreds() {
