@@ -386,11 +386,11 @@
                 <li><a href="{{ url('/') }}" id="navHome" class="{{ request()->is('/') ? 'active' : '' }}">Home</a></li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle {{ request()->is('about') || request()->is('how-it-works') ? 'active' : '' }}" href="#" id="navbarDropdownAbout" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        About Us
+                        <span id="navAboutDropdown">About Us</span>
                     </a>
                     <ul class="dropdown-menu border-0 shadow-sm mt-2" aria-labelledby="navbarDropdownAbout" style="border-radius: 12px;">
-                        <li><a class="dropdown-item" href="{{ route('public.about') }}">About CZM</a></li>
-                        <li><a class="dropdown-item" href="{{ route('public.how') }}">How It Works</a></li>
+                        <li><a class="dropdown-item" href="{{ route('public.about') }}" id="navAbout">About CZM</a></li>
+                        <li><a class="dropdown-item" href="{{ route('public.how') }}" id="navHow">How It Works</a></li>
                     </ul>
                 </li>
                 <li><a href="{{ route('public.calculator') }}" id="navCalc" class="{{ request()->is('zakat-calculator') ? 'active' : '' }}">Calculator</a></li>
@@ -558,11 +558,11 @@
         // Language toggle (persisted across pages)
         let currentLang = localStorage.getItem('czm-pub-lang') || 'en';
         const translations = {
-            navBrandName:    { en: 'CZM Bangladesh', bn: 'সিজেডএম বাংলাদেশ' },
-            navBrandSub:     { en: 'Zakat Management Portal', bn: 'যাকাত ব্যবস্থাপনা পোর্টাল' },
-            navHome:         { en: 'Home', bn: 'হোম' },
-            navAbout:        { en: 'About', bn: 'পরিচিতি' },
-            navHow:          { en: 'How It Works', bn: 'কীভাবে কাজ করে' },
+            navBrandSub:      { en: 'Zakat Management Portal', bn: 'যাকাত ব্যবস্থাপনা পোর্টাল' },
+            navHome:          { en: 'Home', bn: 'হোম' },
+            navAboutDropdown: { en: 'About Us', bn: 'আমাদের সম্পর্কে' },
+            navAbout:         { en: 'About CZM', bn: 'সিজেডএম পরিচিতি' },
+            navHow:           { en: 'How It Works', bn: 'কীভাবে কাজ করে' },
             navCalc:         { en: 'Calculator', bn: 'ক্যালকুলেটর' },
             navTrack:        { en: 'Track', bn: 'আবেদন ট্র্যাকিং' },
             navLeader:       { en: 'Leaderboard', bn: 'লিডারবোর্ড' },
