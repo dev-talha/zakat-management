@@ -555,8 +555,8 @@
             document.getElementById('pubMobileMenu').classList.toggle('open');
         }
 
-        // Language toggle
-        let currentLang = 'en';
+        // Language toggle (persisted across pages)
+        let currentLang = localStorage.getItem('czm-pub-lang') || 'en';
         const translations = {
             navBrandName:    { en: 'CZM Bangladesh', bn: 'সিজেডএম বাংলাদেশ' },
             navBrandSub:     { en: 'Zakat Management Portal', bn: 'যাকাত ব্যবস্থাপনা পোর্টাল' },
@@ -583,8 +583,15 @@
 
         function toggleLang() {
             currentLang = currentLang === 'en' ? 'bn' : 'en';
+            localStorage.setItem('czm-pub-lang', currentLang);
             applyTranslations(currentLang);
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (currentLang !== 'en') {
+                applyTranslations(currentLang);
+            }
+        });
     </script>
 
     @stack('scripts')
