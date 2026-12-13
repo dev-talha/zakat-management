@@ -84,17 +84,17 @@
                         <div class="row g-3">
                             <div class="col-12">
                                 <label class="pub-form-label">Which organization are you volunteering for? *</label>
-                                <select name="organization_id" class="pub-form-control form-select" required>
-                                    <option value="">-- Select Partner Organization --</option>
-                                    @if(isset($organizations))
-                                        @foreach($organizations as $org)
-                                        <option value="{{ $org->id }}" {{ old('organization_id') == $org->id ? 'selected' : '' }}>
-                                            {{ $org->name_en }} {{ $org->name_bn ? ' ('.$org->name_bn.')' : '' }} - {{ $org->district }}
-                                        </option>
-                                        @endforeach
-                                    @endif
-                                </select>
-                                <div class="pub-form-hint">Volunteers must be registered under a recognized partner organization.</div>
+                                <div class="geo-dd" id="orgPicker">
+                                    <input type="text"
+                                           id="orgSearchInput"
+                                           class="pub-form-control"
+                                           placeholder="Search by organization name or district (e.g. Bogura)…"
+                                           autocomplete="off"
+                                           required>
+                                    <div class="geo-menu" id="orgMenu"></div>
+                                </div>
+                                <input type="hidden" name="organization_id" id="orgIdInput" value="{{ old('organization_id') }}">
+                                <div class="pub-form-hint">Type an organization name or district name (e.g. Bogura, Dhaka) to filter and select.</div>
                             </div>
                         </div>
                     </div>
@@ -231,6 +231,119 @@
 
 @push('scripts')
 <script>
+    (function () {
+        const orgs = @json($organizations ?? []);
+        const picker = document.getElementById('orgPicker');
+        const input = document.getElementById('orgSearchInput');
+        const menu = document.getElementById('orgMenu');
+        const hiddenId = document.getElementById('orgIdInput');
+        if (!picker || !input || !menu || !hiddenId) return;
+
+        let committedLabel = '';
+
+        function formatOrgLabel(o) {
+            return o.name_en + (o.name_bn ? ' (' + o.name_bn + ')' : '') + (o.district ? ' — ' + o.district : '');
+        }
+
+        function renderOrgMenu(filter) {
+            const q = (filter || '').trim().toLowerCase();
+            const matches = orgs.filter(function (o) {
+                if (!q) return true;
+                const haystack = [o.name_en, o.name_bn, o.district, o.org_code, o.type]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                return haystack.indexOf(q) !== -1;
+            });
+
+            menu.innerHTML = '';
+            if (!orgs.length) {
+                menu.innerHTML = '<div class="geo-opt-empty">No partner organizations available</div>';
+                return;
+            }
+            if (!matches.length) {
+                menu.innerHTML = '<div class="geo-opt-empty">No matching organization or district found</div>';
+                return;
+            }
+
+            matches.forEach(function (o) {
+                const item = document.createElement('div');
+                item.className = 'geo-opt';
+                if (String(hiddenId.value) === String(o.id)) {
+                    item.classList.add('active');
+                }
+                const title = document.createElement('div');
+                title.style.fontWeight = '600';
+                title.textContent = o.name_en + (o.name_bn ? ' (' + o.name_bn + ')' : '');
+
+                const meta = document.createElement('div');
+                meta.style.fontSize = '0.78rem';
+                meta.style.color = '#6b7280';
+                meta.textContent = [o.district, o.type ? o.type.toUpperCase() : null, o.org_code].filter(Boolean).join(' • ');
+
+                item.appendChild(title);
+                if (meta.textContent) item.appendChild(meta);
+
+                item.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    hiddenId.value = o.id;
+                    committedLabel = formatOrgLabel(o);
+                    input.value = committedLabel;
+                    input.setCustomValidity('');
+                    menu.classList.remove('open');
+                });
+                menu.appendChild(item);
+            });
+        }
+
+        // Restore old() selection if validation failed
+        if (hiddenId.value) {
+            const oldOrg = orgs.find(o => String(o.id) === String(hiddenId.value));
+            if (oldOrg) {
+                committedLabel = formatOrgLabel(oldOrg);
+                input.value = committedLabel;
+            }
+        }
+
+        input.addEventListener('focus', function () {
+            renderOrgMenu(hiddenId.value && input.value === committedLabel ? '' : input.value);
+            menu.classList.add('open');
+        });
+
+        input.addEventListener('input', function () {
+            hiddenId.value = '';
+            committedLabel = '';
+            input.setCustomValidity('');
+            renderOrgMenu(input.value);
+            menu.classList.add('open');
+        });
+
+        input.addEventListener('blur', function () {
+            setTimeout(function () {
+                menu.classList.remove('open');
+                input.value = committedLabel;
+            }, 150);
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!picker.contains(e.target)) menu.classList.remove('open');
+        });
+
+        const form = input.closest('form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!hiddenId.value) {
+                    e.preventDefault();
+                    input.setCustomValidity('Please select a partner organization from the list.');
+                    input.reportValidity();
+                    input.focus();
+                } else {
+                    input.setCustomValidity('');
+                }
+            });
+        }
+    })();
+
     function applyPageTranslations(lang) {}
 </script>
 @endpush
