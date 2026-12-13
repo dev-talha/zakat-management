@@ -44,8 +44,29 @@ class CaseController extends Controller
 
     public function show(CaseRecord $case)
     {
-        $case->load('beneficiary.household', 'agent.user', 'notes.author', 'visits.agent', 'distributions');
-        return view('cases.show', compact('case'));
+        $case->load('beneficiary.household', 'organization', 'assignedVolunteer', 'agent.user', 'notes.author', 'visits.agent', 'distributions');
+        $organizations = \App\Models\Organization::whereIn('status', ['active', 'verified'])
+            ->orderBy('name_en')
+            ->get(['id', 'name_en', 'district', 'type']);
+        return view('cases.show', compact('case', 'organizations'));
+    }
+
+    public function assignOrganization(Request $request, CaseRecord $case)
+    {
+        $request->validate([
+            'organization_id' => 'nullable|exists:organizations,id',
+        ]);
+
+        $orgId = $request->input('organization_id') ?: null;
+        if ((int) $case->organization_id !== (int) $orgId) {
+            \App\Models\CaseVolunteerAssignment::where('case_id', $case->id)->delete();
+            $case->update([
+                'organization_id'       => $orgId,
+                'assigned_volunteer_id' => null,
+            ]);
+        }
+
+        return back()->with('success', $orgId ? 'Case assigned to partner organization.' : 'Case returned to unassigned pool.');
     }
 
     public function edit(CaseRecord $case) { return view('cases.edit', compact('case')); }

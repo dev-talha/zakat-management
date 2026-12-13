@@ -77,9 +77,13 @@ class OrgVerificationController extends Controller
             ->orderBy('name_en')
             ->get();
 
-        // Cases needing assignment or currently in field verification
+        // Cases owned by this org OR unassigned (never show cases claimed by another org)
         $caseQuery = CaseRecord::with(['beneficiary.geoArea', 'assignments.volunteer', 'assignedVolunteer'])
-            ->whereIn('stage', ['assessment', 'field_verification', 'supervisor_review']);
+            ->whereIn('stage', ['assessment', 'field_verification', 'supervisor_review'])
+            ->where(function ($q) use ($org) {
+                $q->whereNull('organization_id')
+                  ->orWhere('organization_id', $org->id);
+            });
 
         if ($request->filled('case_search')) {
             $s = $request->case_search;
@@ -163,13 +167,20 @@ class OrgVerificationController extends Controller
             abort_unless($validCount === $secondaryIds->count(), 403, 'All assigned volunteers must belong to your organization.');
         }
 
-        DB::transaction(function () use ($case, $org, $primary, $secondaryIds) {
-            CaseVolunteerAssignment::where('case_id', $case->id)
+        $claimedByOther = false;
+        DB::transaction(function () use ($case, $org, $primary, $secondaryIds, &$claimedByOther) {
+            $locked = CaseRecord::where('id', $case->id)->lockForUpdate()->firstOrFail();
+            if ($locked->organization_id !== null && (int) $locked->organization_id !== (int) $org->id) {
+                $claimedByOther = true;
+                return;
+            }
+
+            CaseVolunteerAssignment::where('case_id', $locked->id)
                 ->where('organization_id', $org->id)
                 ->delete();
 
             CaseVolunteerAssignment::create([
-                'case_id'         => $case->id,
+                'case_id'         => $locked->id,
                 'volunteer_id'    => $primary->id,
                 'organization_id' => $org->id,
                 'role'            => 'primary',
@@ -178,7 +189,7 @@ class OrgVerificationController extends Controller
 
             foreach ($secondaryIds as $secId) {
                 CaseVolunteerAssignment::create([
-                    'case_id'         => $case->id,
+                    'case_id'         => $locked->id,
                     'volunteer_id'    => $secId,
                     'organization_id' => $org->id,
                     'role'            => 'secondary',
@@ -186,12 +197,19 @@ class OrgVerificationController extends Controller
                 ]);
             }
 
-            $updates = ['assigned_volunteer_id' => $primary->id];
-            if ($case->stage === 'assessment') {
+            $updates = [
+                'organization_id'       => $org->id,
+                'assigned_volunteer_id' => $primary->id,
+            ];
+            if ($locked->stage === 'assessment') {
                 $updates['stage'] = 'field_verification';
             }
-            $case->update($updates);
+            $locked->update($updates);
         });
+
+        if ($claimedByOther) {
+            return back()->with('error', 'This application has already been claimed by another partner organization.');
+        }
 
         activity('verification')
             ->causedBy(Auth::user())

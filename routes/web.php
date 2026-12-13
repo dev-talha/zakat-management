@@ -158,6 +158,7 @@ Route::middleware(['auth'])->group(function () {
     // Cases
     Route::resource('cases', CaseController::class);
     Route::post('cases/{case}/advance', [CaseController::class, 'advanceStage'])->name('cases.advance');
+    Route::post('cases/{case}/assign-organization', [CaseController::class, 'assignOrganization'])->name('cases.assign_organization');
 
     // Collections
     Route::resource('collections', CollectionController::class);

@@ -14,7 +14,7 @@ class CaseRecord extends Model
     protected $table = 'cases';
 
     protected $fillable = [
-        'case_no', 'beneficiary_id', 'branch_id', 'case_type', 'priority',
+        'case_no', 'beneficiary_id', 'organization_id', 'branch_id', 'case_type', 'priority',
         'stage', 'source', 'requested_amount', 'approved_amount',
         'description', 'description_bn', 'outcome_status',
         'follow_up_date', 'assigned_agent_id', 'assigned_volunteer_id',
@@ -31,6 +31,11 @@ class CaseRecord extends Model
             ->logOnly(['stage', 'requested_amount', 'approved_amount', 'assigned_volunteer_id'])
             ->logOnlyDirty()
             ->useLogName('case');
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public function assignedVolunteer()

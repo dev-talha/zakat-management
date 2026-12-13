@@ -19,7 +19,25 @@
                 <div class="mb-2"><strong class="text-muted small">Beneficiary:</strong><br><a href="{{ route('beneficiaries.show', $case->beneficiary_id) }}">{{ $case->beneficiary?->primary_person_name }}</a></div>
                 <div class="mb-2"><strong class="text-muted small">Requested:</strong><br>৳{{ number_format($case->requested_amount) }}</div>
                 <div class="mb-2"><strong class="text-muted small">Approved:</strong><br>৳{{ number_format($case->approved_amount ?? 0) }}</div>
-                <div><strong class="text-muted small">Assigned To:</strong><br>{{ $case->agent?->user?->name ?? 'Unassigned' }}</div>
+                <div class="mb-2"><strong class="text-muted small">Partner Org:</strong><br>{{ $case->organization?->name_en ?? 'Unassigned (Central Pool)' }}</div>
+                <div class="mb-2"><strong class="text-muted small">Primary Volunteer:</strong><br>{{ $case->assignedVolunteer?->name_en ?? 'Unassigned' }}</div>
+                <div class="mb-3"><strong class="text-muted small">Staff Agent:</strong><br>{{ $case->agent?->user?->name ?? 'Unassigned' }}</div>
+
+                <form method="POST" action="{{ route('cases.assign_organization', $case) }}" class="pt-2 border-top">
+                    @csrf
+                    <label class="form-label small fw-bold text-muted">Assign / Transfer Organization</label>
+                    <div class="input-group input-group-sm">
+                        <select name="organization_id" class="form-select">
+                            <option value="">-- Central / Unassigned --</option>
+                            @foreach($organizations ?? [] as $org)
+                            <option value="{{ $org->id }}" @selected((int) $case->organization_id === (int) $org->id)>
+                                {{ $org->name_en }} ({{ $org->district }})
+                            </option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">Save</button>
+                    </div>
+                </form>
             </div>
         </div>
         <div class="glass-card">

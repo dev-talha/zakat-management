@@ -57,6 +57,11 @@
                             @if($b && $b->ai_score)
                                 <span class="badge bg-info bg-opacity-10 text-info ms-1" style="font-size:0.7rem;">AI Score: {{ $b->ai_score }}</span>
                             @endif
+                            @if($c->organization_id === $org->id)
+                                <span class="badge bg-primary bg-opacity-10 text-primary ms-1" style="font-size:0.7rem;">Claimed by Your Org</span>
+                            @elseif($org->district && $b?->district && strcasecmp($org->district, $b->district) !== 0)
+                                <span class="badge bg-warning bg-opacity-10 text-dark border border-warning ms-1" style="font-size:0.7rem;">Outside-Area Fallback</span>
+                            @endif
                         </div>
                         <div style="font-size:0.8rem;color:#6b7280;margin-top:3px;">
                             <i class="bi bi-geo-alt-fill text-danger"></i>
