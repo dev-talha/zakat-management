@@ -141,7 +141,7 @@ class PublicPaymentController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Payment initiation failed: ' . $e->getMessage() . '. Please try again.');
+                ->with('error', $e->getMessage());
         }
     }
 

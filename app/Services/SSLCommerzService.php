@@ -113,8 +113,8 @@ class SSLCommerzService
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             Log::error('SSLCommerz connection error: ' . $e->getMessage());
             $msg = $this->isSandbox
-                ? 'SSLCommerz Sandbox Server is currently down or unreachable. Please try again later or use bKash Checkout instead. (SSLCommerz স্যান্ডবক্স সার্ভারটি এই মুহূর্তে ডাউন রয়েছে।)'
-                : 'Unable to connect to SSLCommerz payment gateway right now. Please try again in a moment.';
+                ? 'SSLCommerz Sandbox Server is currently down. Please try another gateway.'
+                : 'Unable to connect to SSLCommerz gateway. Please try another gateway.';
             throw new \Exception($msg);
         } catch (\Throwable $e) {
             Log::error('SSLCommerz initiation exception: ' . $e->getMessage());

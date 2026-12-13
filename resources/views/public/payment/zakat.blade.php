@@ -60,7 +60,7 @@
                 </div>
                 @endif
 
-                <form method="POST" action="{{ route('payment.process') }}">
+                <form method="POST" action="{{ route('payment.process') }}" id="payForm">
                     @csrf
                     <input type="hidden" name="referral_code" value="{{ $refCode }}">
                     <input type="hidden" name="referral_type" value="{{ $refType }}">
@@ -228,7 +228,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" style="background:linear-gradient(135deg,#0d6e3f,#065f46);color:white;border:none;width:100%;padding:20px;border-radius:16px;font-weight:800;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(13,110,63,0.3);">
+                    <button type="submit" id="paySubmitBtn" style="background:linear-gradient(135deg,#0d6e3f,#065f46);color:white;border:none;width:100%;padding:20px;border-radius:16px;font-weight:800;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(13,110,63,0.3);transition:opacity 0.2s;">
                         <i class="bi bi-shield-lock-fill"></i> Proceed to Secure Payment
                     </button>
                     <p class="text-center mt-3 text-muted small"><i class="bi bi-lock-fill"></i> 100% Secure, encrypted, and Shariah-compliant.</p>
@@ -275,5 +275,15 @@
             }, 1500);
         });
     }
+
+    document.getElementById('payForm')?.addEventListener('submit', function () {
+        const btn = document.getElementById('paySubmitBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.85';
+            btn.style.cursor = 'wait';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Connecting to Payment Gateway...';
+        }
+    });
 </script>
 @endpush

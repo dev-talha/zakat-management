@@ -435,17 +435,23 @@
     <div class="pub-page">
         @if(session('success'))
         <div class="container pt-4">
-            <div class="pub-alert pub-alert-success">
-                <i class="bi bi-check-circle-fill"></i>
-                <div>{{ session('success') }}</div>
+            <div class="pub-alert pub-alert-success" style="justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <div>{{ session('success') }}</div>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.container').remove()"></button>
             </div>
         </div>
         @endif
         @if(session('error'))
         <div class="container pt-4">
-            <div class="pub-alert pub-alert-error">
-                <i class="bi bi-exclamation-circle-fill"></i>
-                <div>{{ session('error') }}</div>
+            <div class="pub-alert pub-alert-error" style="justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div>{{ session('error') }}</div>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.container').remove()"></button>
             </div>
         </div>
         @endif
