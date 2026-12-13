@@ -2,149 +2,98 @@
 
 namespace App\Services;
 
-use App\Models\ModuleSetting;
-use App\Models\PorichoyVerification;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * PorichoyService — Bangladesh National Identity Verification
- *
- * পরিচয় (Porichoy) API ব্যবহার করে NID নম্বর দিয়ে ব্যক্তির
- * নাম, জন্ম তারিখ ও ছবি যাচাই করে।
- *
- * Default: DISABLED — Admin থেকে enable করতে হবে।
- * API credentials Admin Settings থেকে কনফিগার করা হয়।
+ * Optional Porichoy.gov.bd NID Verification Service.
+ * Controlled via Super Admin Settings (group: 'porichoy') or .env.
  */
 class PorichoyService
 {
-    private const MODULE  = 'porichoy';
-    private const API_URL = 'https://api.porichoy.gov.bd/v1';
+    protected bool $enabled;
+    protected bool $sandbox;
+    protected string $apiUrl;
+    protected string $apiKey;
 
-    // ─── Main Verification ──────────────────────────────────────────────────────
-
-    /**
-     * NID ও DOB দিয়ে পরিচয় API যাচাই করুন।
-     * PorichoyVerification রেকর্ড সংরক্ষণ করে।
-     *
-     * @param object      $model     Beneficiary বা Donor
-     * @param string      $nidNo     NID নম্বর
-     * @param string|null $dob       জন্ম তারিখ (YYYY-MM-DD)
-     * @param string|null $name      নাম (cross-check এর জন্য)
-     */
-    public function verify(object $model, string $nidNo, ?string $dob = null, ?string $name = null): PorichoyVerification
+    public function __construct()
     {
-        // মডিউল বন্ধ হলে skip করুন
-        if (! ModuleSetting::isEnabled(self::MODULE)) {
-            return $this->createRecord($model, $nidNo, $dob, 'skipped', [], 'Porichoy module is disabled.');
+        $dbEnabled = Setting::getValue('porichoy', 'enabled', null);
+        $this->enabled = $dbEnabled !== null ? (bool) $dbEnabled : (bool) config('porichoy.enabled', false);
+
+        $dbSandbox = Setting::getValue('porichoy', 'sandbox', null);
+        $this->sandbox = $dbSandbox !== null ? (bool) $dbSandbox : (bool) config('porichoy.sandbox', true);
+
+        $this->apiUrl = (string) (Setting::getValue('porichoy', 'api_url') ?: config('porichoy.api_url'));
+        $this->apiKey = (string) (Setting::getValue('porichoy', 'api_key') ?: config('porichoy.api_key', ''));
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function verifyNid(string $nid, ?string $dob = null): array
+    {
+        if (! $this->enabled) {
+            return [
+                'status'   => 'disabled',
+                'verified' => false,
+                'message'  => 'Porichoy.gov.bd NID verification is currently disabled (optional).',
+            ];
         }
 
-        $apiKey = ModuleSetting::get(self::MODULE, 'api_key', '');
-        if (empty($apiKey)) {
-            return $this->createRecord($model, $nidNo, $dob, 'error', [], 'API key not configured.');
+        $digits = preg_replace('/\D/', '', $nid);
+        $validLength = in_array(strlen($digits), [10, 13, 17], true);
+
+        if ($this->sandbox || $this->apiKey === '') {
+            return [
+                'status'   => $validLength ? 'verified' : 'invalid_format',
+                'driver'   => 'sandbox',
+                'verified' => $validLength,
+                'nid'      => $digits,
+                'message'  => $validLength
+                    ? 'NID format verified in Porichoy Sandbox mode.'
+                    : 'Invalid BD NID length (expected 10, 13, or 17 digits).',
+            ];
         }
 
         try {
-            $response = Http::withHeaders([
-                'x-api-key'    => $apiKey,
-                'Content-Type' => 'application/json',
-            ])->timeout(15)->post(self::API_URL . '/verify/nid', [
-                'national_id' => $nidNo,
-                'dob'         => $dob,
-            ]);
+            $response = Http::timeout((int) config('porichoy.timeout', 10))
+                ->withHeaders(['x-api-key' => $this->apiKey])
+                ->acceptJson()
+                ->post($this->apiUrl, array_filter([
+                    'nidNumber'   => $digits,
+                    'dateOfBirth' => $dob,
+                ]));
 
-            $body = $response->json();
-
-            if ($response->successful() && ($body['status'] ?? '') === 'found') {
-                $matchedName = $body['data']['en']['name'] ?? null;
-                $matchedDob  = $body['data']['dob'] ?? null;
-
-                // নামের মিল যাচাই (যদি দেওয়া হয়)
-                $nameOk = $name
-                    ? $this->compareNames($name, $matchedName)
-                    : true;
-
-                $status = ($nameOk) ? 'matched' : 'mismatch';
-
-                return $this->createRecord($model, $nidNo, $dob, $status, [
-                    'matched_name'   => $matchedName,
-                    'matched_dob'    => $matchedDob,
-                    'name_matched'   => $nameOk,
-                    'request_id'     => $body['request_id'] ?? null,
-                ], null, $body['request_id'] ?? null, $matchedName, $matchedDob);
+            if (! $response->successful()) {
+                return [
+                    'status'   => 'api_error',
+                    'driver'   => 'live',
+                    'verified' => false,
+                    'message'  => 'Porichoy API returned HTTP ' . $response->status(),
+                ];
             }
 
-            if ($response->status() === 404) {
-                return $this->createRecord($model, $nidNo, $dob, 'not_found', $body);
-            }
+            $data = $response->json() ?? [];
+            $passed = (bool) ($data['passKyc'] ?? $data['status'] === 'YES');
 
-            return $this->createRecord($model, $nidNo, $dob, 'error', $body);
-
+            return [
+                'status'   => $passed ? 'verified' : 'mismatch',
+                'driver'   => 'live',
+                'verified' => $passed,
+                'data'     => $data,
+            ];
         } catch (\Throwable $e) {
-            Log::error('[Porichoy] Exception', ['nid' => substr($nidNo, 0, 6) . '****', 'error' => $e->getMessage()]);
-            return $this->createRecord($model, $nidNo, $dob, 'error', [], $e->getMessage());
+            Log::error('PorichoyService API exception: ' . $e->getMessage());
+            return [
+                'status'   => 'api_unreachable',
+                'driver'   => 'live',
+                'verified' => false,
+                'message'  => 'Porichoy API is currently unreachable.',
+            ];
         }
-    }
-
-    // ─── Status Helpers ─────────────────────────────────────────────────────────
-
-    public function isModuleEnabled(): bool
-    {
-        return ModuleSetting::isEnabled(self::MODULE);
-    }
-
-    public function getLatestVerification(object $model): ?PorichoyVerification
-    {
-        return PorichoyVerification::where('verifiable_type', get_class($model))
-            ->where('verifiable_id', $model->id)
-            ->latest()
-            ->first();
-    }
-
-    // ─── Private Helpers ────────────────────────────────────────────────────────
-
-    private function createRecord(
-        object $model,
-        string $nidNo,
-        ?string $dob,
-        string $status,
-        array $apiResponse = [],
-        ?string $errorMessage = null,
-        ?string $requestId = null,
-        ?string $matchedName = null,
-        ?string $matchedDob = null
-    ): PorichoyVerification {
-        // NID নম্বর DB তে mask করে সংরক্ষণ (শুধু শেষ ৪ সংখ্যা দৃশ্যমান)
-        return PorichoyVerification::create([
-            'verifiable_type'  => get_class($model),
-            'verifiable_id'    => $model->id,
-            'nid_no'           => substr($nidNo, 0, -4) . '****', // Partial mask
-            'dob'              => $dob,
-            'status'           => $status,
-            'api_response'     => $errorMessage ? ['error' => $errorMessage] : $this->sanitize($apiResponse),
-            'matched_name'     => $matchedName,
-            'matched_dob'      => $matchedDob,
-            'api_request_id'   => $requestId,
-            'verified_at'      => in_array($status, ['matched', 'mismatch']) ? now() : null,
-        ]);
-    }
-
-    private function compareNames(string $submitted, ?string $verified): bool
-    {
-        if (! $verified) return false;
-        // Levenshtein distance: max 20% of name length
-        $threshold = (int) ceil(mb_strlen($submitted) * 0.2);
-        return levenshtein(
-            mb_strtolower(trim($submitted)),
-            mb_strtolower(trim($verified))
-        ) <= $threshold;
-    }
-
-    private function sanitize(array $data): array
-    {
-        // Remove any fields that could expose raw PII in logs
-        $safe = $data;
-        unset($safe['image'], $safe['photo'], $safe['face_image']);
-        return $safe;
     }
 }

@@ -184,6 +184,34 @@
                                 <label class="form-label">Gov API Bearer Key</label>
                                 <input type="password" name="gov_allowance__api_key" class="form-control" value="{{ Setting::getValue('gov_allowance', 'api_key', config('gov_allowance.api_key')) }}" placeholder="Optional API token">
                             </div>
+
+                            <div class="col-12 mt-4">
+                                <h6 class="border-bottom pb-2 text-primary"><i class="bi bi-person-vcard me-2"></i>Porichoy.gov.bd NID Verification API (Optional)</h6>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label d-block">Enable Porichoy NID API</label>
+                                <div class="form-check form-switch pt-2">
+                                    <input type="hidden" name="porichoy__enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" name="porichoy__enabled" value="1" id="porichoyEnabledSwitch" {{ Setting::getValue('porichoy', 'enabled', config('porichoy.enabled', false)) ? 'checked' : '' }}>
+                                    <label class="form-check-label small" for="porichoyEnabledSwitch">Optional NID Check</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label d-block">Sandbox Mode</label>
+                                <div class="form-check form-switch pt-2">
+                                    <input type="hidden" name="porichoy__sandbox" value="0">
+                                    <input class="form-check-input" type="checkbox" name="porichoy__sandbox" value="1" id="porichoySandboxSwitch" {{ Setting::getValue('porichoy', 'sandbox', config('porichoy.sandbox', true)) ? 'checked' : '' }}>
+                                    <label class="form-check-label small" for="porichoySandboxSwitch">Test / Sandbox</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Porichoy API URL</label>
+                                <input type="url" name="porichoy__api_url" class="form-control" value="{{ Setting::getValue('porichoy', 'api_url', config('porichoy.api_url')) }}" placeholder="https://api.porichoygov.com/...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Porichoy x-api-key</label>
+                                <input type="password" name="porichoy__api_key" class="form-control" value="{{ Setting::getValue('porichoy', 'api_key', config('porichoy.api_key')) }}" placeholder="Optional API Key">
+                            </div>
                         </div>
                     </div>
 
