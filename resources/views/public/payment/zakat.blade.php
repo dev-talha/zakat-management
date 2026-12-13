@@ -6,14 +6,18 @@
 <style>
     .payment-hero { background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%); padding: 60px 0 40px; border-bottom: 1px solid #e5e7eb; }
     .payment-section { background: white; border: 1px solid #e5e7eb; border-radius: 20px; padding: 36px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 24px; }
-    .gateway-card { border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; position: relative; background: #fff; }
-    .gateway-card:hover { border-color: #3b82f6; background: #eff6ff; }
-    .gateway-card.selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
-    .gateway-card img { height: 38px; object-fit: contain; margin-bottom: 8px; }
-    .gateway-card span { display: block; font-weight: 700; font-size: 0.92rem; color: #1f2937; }
-    .gateway-card .check-icon { position: absolute; top: 10px; right: 10px; color: #2563eb; font-size: 1.25rem; display: none; }
-    .gateway-card.selected .check-icon { display: block; }
-    .gateway-badge { position: absolute; top: 8px; left: 8px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; }
+    .gateway-card { border: 2px solid #e5e7eb; border-radius: 16px; padding: 18px 20px; cursor: pointer; text-align: center; transition: all 0.2s ease; position: relative; background: #fff; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .gateway-card:hover { border-color: #3b82f6; background: #f8fafc; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.06); }
+    .gateway-card.selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+    .gateway-card.selected-bkash { border-color: #e2136e; background: #fdf2f8; box-shadow: 0 0 0 3px rgba(226,19,110,0.14); }
+    .gateway-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .gateway-badge { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; padding: 4px 9px; border-radius: 999px; display: inline-block; }
+    .gateway-card .check-icon { color: #cbd5e1; font-size: 1.25rem; transition: color 0.2s; }
+    .gateway-card.selected .check-icon { color: #2563eb; }
+    .gateway-card.selected-bkash .check-icon { color: #e2136e; }
+    .gateway-logo-box { height: 54px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .gateway-logo-box img { max-height: 48px; max-width: 190px; width: auto; object-fit: contain; }
+    .gateway-title { display: block; font-weight: 700; font-size: 0.96rem; color: #111827; margin-bottom: 2px; }
     .amount-input-group { position: relative; }
     .amount-input-group span { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 700; color: #111827; }
     .amount-input-group input { font-size: 2rem; font-weight: 800; padding-left: 50px; height: 80px; text-align: center; color: #0d6e3f; }
@@ -96,11 +100,17 @@
                             {{-- SSLCommerz Gateway --}}
                             <div class="col-sm-6">
                                 <div class="gateway-card selected" onclick="selectGateway('sslcommerz', this)">
-                                    <span class="gateway-badge bg-primary text-white">Cards / MFS / NetBanking</span>
-                                    <i class="bi bi-check-circle-fill check-icon"></i>
-                                    <img src="{{ asset('sslcommerz.svg') }}" alt="SSLCommerz" style="height:38px; margin-top:12px; margin-bottom:8px;">
-                                    <span>SSLCommerz</span>
-                                    <small class="text-muted d-block" style="font-size:0.75rem;">Visa, Mastercard, bKash, Nagad, DBBL Nexus</small>
+                                    <div class="gateway-card-header">
+                                        <span class="gateway-badge bg-primary text-white">Cards / MFS / NetBanking</span>
+                                        <i class="bi bi-check-circle-fill check-icon"></i>
+                                    </div>
+                                    <div class="gateway-logo-box">
+                                        <img src="{{ asset('sslcommerz.svg') }}" alt="SSLCommerz">
+                                    </div>
+                                    <div>
+                                        <span class="gateway-title">SSLCommerz</span>
+                                        <small class="text-muted d-block" style="font-size:0.76rem;">Visa, Mastercard, bKash, Nagad, DBBL Nexus</small>
+                                    </div>
                                     <input type="radio" name="payment_gateway" value="sslcommerz" style="display:none;" checked>
                                 </div>
                             </div>
@@ -108,11 +118,17 @@
                             {{-- bKash Direct Gateway --}}
                             <div class="col-sm-6">
                                 <div class="gateway-card" onclick="selectGateway('bkash', this)">
-                                    <span class="gateway-badge bg-danger text-white">bKash Direct</span>
-                                    <i class="bi bi-check-circle-fill check-icon"></i>
-                                    <img src="{{ asset('bkash.svg') }}" alt="bKash" style="height:38px; margin-top:12px; margin-bottom:8px;">
-                                    <span>bKash Checkout</span>
-                                    <small class="text-muted d-block" style="font-size:0.75rem;">Tokenized Instant Wallet Payment</small>
+                                    <div class="gateway-card-header">
+                                        <span class="gateway-badge text-white" style="background:#e2136e;">bKash Direct</span>
+                                        <i class="bi bi-check-circle-fill check-icon"></i>
+                                    </div>
+                                    <div class="gateway-logo-box">
+                                        <img src="{{ asset('bkash-logo.svg') }}" alt="bKash">
+                                    </div>
+                                    <div>
+                                        <span class="gateway-title">bKash Checkout</span>
+                                        <small class="text-muted d-block" style="font-size:0.76rem;">Tokenized Instant Wallet Payment</small>
+                                    </div>
                                     <input type="radio" name="payment_gateway" value="bkash" style="display:none;">
                                 </div>
                             </div>
@@ -157,8 +173,8 @@
 @push('scripts')
 <script>
     function selectGateway(value, el) {
-        document.querySelectorAll('.gateway-card').forEach(c => c.classList.remove('selected'));
-        el.classList.add('selected');
+        document.querySelectorAll('.gateway-card').forEach(c => c.classList.remove('selected', 'selected-bkash'));
+        el.classList.add(value === 'bkash' ? 'selected-bkash' : 'selected');
         const radio = el.querySelector('input[type="radio"]');
         if(radio) radio.checked = true;
     }

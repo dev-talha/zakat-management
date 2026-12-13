@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40">
-  <rect width="160" height="40" rx="8" fill="#003366" />
-  <g fill="#FFFFFF">
-    <text x="14" y="26" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="16" fill="#00c0f3" letter-spacing="0.5">SSL</text>
-    <text x="47" y="26" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="15" fill="#FFFFFF" letter-spacing="0.2">COMMERZ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" role="img" aria-label="SSLCommerz Logo">
+  <!-- Security Shield Emblem -->
+  <g transform="translate(4, 6)">
+    <path d="M22 2 L40 9 V22 C40 33.5 32.2 42.8 22 46 C11.8 42.8 4 33.5 4 22 V9 Z" fill="#003B73"/>
+    <path d="M22 5.5 L36.5 11.2 V22 C36.5 31.4 30.2 39.2 22 42.1 V5.5 Z" fill="#00AEEF" opacity="0.22"/>
+    <!-- Padlock inside shield -->
+    <rect x="15" y="21" width="14" height="11" rx="2.5" fill="#FFFFFF"/>
+    <path d="M18 21 V17.5 C18 15.3 19.8 13.5 22 13.5 C24.2 13.5 26 15.3 26 17.5 V21" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="22" cy="26.5" r="1.5" fill="#003B73"/>
   </g>
-  <circle cx="145" cy="20" r="4" fill="#00c0f3" />
+  <!-- Wordmark -->
+  <text x="54" y="36" font-family="'Segoe UI', 'Inter', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="0.3">
+    <tspan fill="#00AEEF">SSL</tspan><tspan fill="#003B73">COMMERZ</tspan>
+  </text>
+  <text x="55" y="49" font-family="'Segoe UI', 'Inter', Roboto, Helvetica, Arial, sans-serif" font-weight="600" font-size="9.5" fill="#64748B" letter-spacing="1.4">SECURE PAYMENT GATEWAY</text>
 </svg>
