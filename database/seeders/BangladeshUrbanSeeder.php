@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\DB;
  * Seeds urban local bodies from database/data/bd-urban.json
  * (derived from the official LGED "List of Paurashava / City Corporation"):
  *
- *   • 12 City Corporations  → under their district (upazila-level slot),
+ *   • 13 City Corporations  → under their district (upazila-level slot),
  *                             each with generated numbered Wards.
- *   • 328 Pourashavas       → under their district (alongside upazilas).
+ *   • 327 Pourashavas       → under their district (alongside upazilas).
  *
  * Idempotent — clears previously-seeded city_corporation/pourashava
  * (and city-corp wards) rows first, then rebuilds.
