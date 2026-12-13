@@ -20,7 +20,14 @@
         <div class="section-badge mb-3" style="background:rgba(255,255,255,0.15);color:#fff;"><i class="bi bi-shield-fill-check"></i> On-chain Verified</div>
         <h1 class="mb-2" style="font-weight:800;">Blockchain Transparency Ledger</h1>
         <p style="opacity:0.9;max-width:680px;">প্রতিটি যাকাত লেনদেনের একটি tamper-proof প্রমাণ Ethereum ({{ ucfirst(config('blockchain.network')) }}) নেটওয়ার্কে সংরক্ষিত হয়। যে কেউ Etherscan-এ গিয়ে স্বাধীনভাবে যাচাই করতে পারেন — কোনো ব্যক্তিগত তথ্য চেইনে যায় না, শুধু রেকর্ডের cryptographic hash।</p>
-        <a href="{{ $explorer }}/address/{{ $account }}" target="_blank" class="btn btn-light btn-sm mt-2"><i class="bi bi-box-arrow-up-right me-1"></i>View our account on Etherscan</a>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @if(!empty($contract))
+            <a href="{{ $explorer }}/address/{{ $contract }}" target="_blank" class="btn btn-light btn-sm"><i class="bi bi-file-earmark-code me-1"></i>View Smart Contract on Etherscan</a>
+            @endif
+            @if(!empty($account))
+            <a href="{{ $explorer }}/address/{{ $account }}" target="_blank" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>View our account on Etherscan</a>
+            @endif
+        </div>
     </div>
 </div>
 

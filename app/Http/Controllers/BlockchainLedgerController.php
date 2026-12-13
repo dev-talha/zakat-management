@@ -42,9 +42,10 @@ class BlockchainLedgerController extends Controller
             ->whereNotNull('tx_hash')
             ->latest()->paginate(20);
 
-        $explorer = rtrim((string) config('blockchain.explorer'), '/');
-        $account  = config('blockchain.account');
+        $explorer = rtrim((string) (\App\Models\Setting::getValue('blockchain', 'explorer') ?: config('blockchain.explorer')), '/');
+        $account  = \App\Models\Setting::getValue('blockchain', 'account') ?: config('blockchain.account');
+        $contract = \App\Models\Setting::getValue('blockchain', 'contract_address') ?: config('blockchain.contract_address');
 
-        return view('public.transparency', compact('anchors', 'explorer', 'account'));
+        return view('public.transparency', compact('anchors', 'explorer', 'account', 'contract'));
     }
 }
