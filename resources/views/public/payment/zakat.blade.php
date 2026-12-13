@@ -46,23 +46,9 @@
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 
-                @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                @endif
-
                 @if(session('warning'))
                 <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('warning') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                @endif
-
-                @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <i class="bi bi-x-circle-fill me-2"></i> {{ session('error') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
                 @endif
@@ -133,6 +119,90 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- Hidden / Collapsible Sandbox Test Credentials (Academic Demo) --}}
+                        <div class="mt-3 pt-2">
+                            <button type="button"
+                                    class="btn btn-sm btn-link text-decoration-none p-0 d-inline-flex align-items-center gap-1"
+                                    style="font-size:0.8rem;color:#64748b;font-weight:600;"
+                                    onclick="toggleTestCreds()"
+                                    id="toggleCredsBtn">
+                                <i class="bi bi-key"></i>
+                                <span>Sandbox Test Credentials (For Academic Testing)</span>
+                                <i class="bi bi-chevron-down ms-1" id="toggleCredsArrow"></i>
+                            </button>
+
+                            <div id="testCredsBox" style="display:none;margin-top:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:14px 16px;">
+                                {{-- SSLCommerz Sandbox Creds --}}
+                                <div id="sslCredsPanel">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span style="font-size:0.78rem;font-weight:700;color:#003B73;">
+                                            <i class="bi bi-shield-check me-1"></i>SSLCommerz Sandbox Test Info
+                                        </span>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary" style="font-size:0.68rem;">Sandbox Mode</span>
+                                    </div>
+                                    <div class="row g-2" style="font-size:0.8rem;">
+                                        <div class="col-sm-6">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">Visa Card:</strong> <code>4242424242424242</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('4242424242424242', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">Mastercard:</strong> <code>5555555555554444</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('5555555555554444', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">Expiry / CVV:</strong> <code>12/28</code> / <code>123</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('12/28', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">MFS OTP:</strong> <code>123456</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('123456', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-muted mt-2" style="font-size:0.73rem;">
+                                        On SSLCommerz sandbox checkout, you can also directly click <strong>Success</strong> under Mobile Banking / NetBanking.
+                                    </div>
+                                </div>
+
+                                {{-- bKash Sandbox Creds --}}
+                                <div id="bkashCredsPanel" style="display:none;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span style="font-size:0.78rem;font-weight:700;color:#e2136e;">
+                                            <i class="bi bi-wallet2 me-1"></i>bKash Sandbox Test Wallet
+                                        </span>
+                                        <span class="badge" style="background:rgba(226,19,110,0.1);color:#e2136e;font-size:0.68rem;">Sandbox Mode</span>
+                                    </div>
+                                    <div class="row g-2" style="font-size:0.8rem;">
+                                        <div class="col-sm-4">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">Wallet:</strong> <code>01770618575</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('01770618575', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">OTP:</strong> <code>123456</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('123456', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-1">
+                                                <span><strong class="text-muted">PIN:</strong> <code>12121</code></span>
+                                                <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem;" onclick="copyCred('12121', this)">Copy</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Payer Info --}}
@@ -177,6 +247,33 @@
         el.classList.add(value === 'bkash' ? 'selected-bkash' : 'selected');
         const radio = el.querySelector('input[type="radio"]');
         if(radio) radio.checked = true;
+
+        const sslPanel = document.getElementById('sslCredsPanel');
+        const bkashPanel = document.getElementById('bkashCredsPanel');
+        if (sslPanel && bkashPanel) {
+            sslPanel.style.display = value === 'bkash' ? 'none' : 'block';
+            bkashPanel.style.display = value === 'bkash' ? 'block' : 'none';
+        }
+    }
+
+    function toggleTestCreds() {
+        const box = document.getElementById('testCredsBox');
+        const arrow = document.getElementById('toggleCredsArrow');
+        const isOpen = box.style.display !== 'none';
+        box.style.display = isOpen ? 'none' : 'block';
+        if (arrow) arrow.className = isOpen ? 'bi bi-chevron-down ms-1' : 'bi bi-chevron-up ms-1';
+    }
+
+    function copyCred(text, btn) {
+        navigator.clipboard.writeText(text).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('text-success', 'fw-bold');
+            setTimeout(() => {
+                btn.textContent = orig;
+                btn.classList.remove('text-success', 'fw-bold');
+            }, 1500);
+        });
     }
 </script>
 @endpush
