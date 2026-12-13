@@ -406,7 +406,7 @@
                 @else
                 <a href="{{ url('/login') }}" class="btn-pub-outline" id="navLogin"><i class="bi bi-person"></i> <span id="navLoginTxt">Login</span></a>
                 @endauth
-                <a href="{{ url('/donor/register') }}" class="btn-pub-primary" id="navRegister"><i class="bi bi-heart-fill"></i> <span id="navRegisterTxt">Give Zakat</span></a>
+                <a href="{{ url('/pay') }}" class="btn-pub-primary" id="navRegister"><i class="bi bi-heart-fill"></i> <span id="navRegisterTxt">Give Zakat</span></a>
             </div>
 
             <button class="pub-hamburger" onclick="toggleMobile()"><i class="bi bi-list"></i></button>
@@ -428,7 +428,7 @@
         @else
         <a href="{{ url('/login') }}" style="color: var(--pub-primary); font-weight: 600;">Login / Dashboard</a>
         @endauth
-        <a href="{{ url('/donor/register') }}" style="background: var(--pub-primary); color: white; text-align: center; margin-top: 8px;">Give Zakat →</a>
+        <a href="{{ url('/pay') }}" style="background: var(--pub-primary); color: white; text-align: center; margin-top: 8px;">Give Zakat →</a>
     </div>
 
     {{-- Main Content --}}
@@ -492,7 +492,7 @@
                     <div class="col-6 col-lg-2">
                         <h6>Register</h6>
                         <ul class="ps-0">
-                            <li><a href="{{ url('/donor/register') }}"><i class="bi bi-heart me-2"></i>Pay Zakat</a></li>
+                            <li><a href="{{ url('/pay') }}"><i class="bi bi-heart me-2"></i>Pay Zakat</a></li>
                             <li><a href="{{ url('/apply') }}"><i class="bi bi-hand-index me-2"></i>Apply for Aid</a></li>
                             <li><a href="{{ url('/volunteer/register') }}"><i class="bi bi-people me-2"></i>Volunteer</a></li>
                             <li><a href="{{ url('/organization/register') }}"><i class="bi bi-building me-2"></i>Organization</a></li>

@@ -13,6 +13,12 @@ class PublicDonorController extends Controller
 {
     public function create()
     {
+        if (Auth::check()) {
+            return Auth::user()->user_type === 'donor'
+                ? redirect()->route('donor.dashboard')
+                : redirect('/dashboard');
+        }
+
         $totalDonors = \App\Models\Donor::count();
         $zakatDistributed = \App\Models\Collection::where('payment_status', 'paid')->sum('amount') ?? 0;
         return view('public.donor.register', compact('totalDonors', 'zakatDistributed'));

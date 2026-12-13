@@ -269,7 +269,7 @@
                     </div>
 
                     <div class="d-flex gap-3 mt-4">
-                        <a href="{{ url('/donor/register') }}" class="btn-pub-primary" style="flex:1;justify-content:center;padding:14px;font-size:1rem;" id="payBtn">
+                        <a href="{{ url('/pay') }}" class="btn-pub-primary" style="flex:1;justify-content:center;padding:14px;font-size:1rem;" id="payBtn">
                             <i class="bi bi-heart-fill"></i> Pay This Zakat Online
                         </a>
                         <button onclick="resetCalc()" class="btn-pub-outline" style="padding:14px 20px;">
@@ -429,6 +429,11 @@
             badge.textContent = '✗ Below Nisab';
             badge.style.background = 'rgba(239,68,68,0.3)';
             document.getElementById('resultBox').style.background = 'linear-gradient(135deg, #374151, #4b5563)';
+        }
+        const payBtn = document.getElementById('payBtn');
+        if (payBtn) {
+            const amt = Math.floor(zakat);
+            payBtn.setAttribute('href', "{{ url('/pay') }}" + (amt > 0 ? '?amount=' + amt : ''));
         }
     }
 

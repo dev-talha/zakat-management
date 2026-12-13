@@ -587,7 +587,7 @@
                     A Shariah-compliant, AI-assisted, and blockchain-anchored platform ensuring that every Taka of Zakat reaches its rightful beneficiary — with full accountability.
                 </p>
                 <div class="hero-actions animate-fade-up delay-3">
-                    <a href="{{ url('/donor/register') }}" class="btn-hero-primary" id="heroCta1">
+                    <a href="{{ url('/pay') }}" class="btn-hero-primary" id="heroCta1">
                         <i class="bi bi-heart-fill"></i>
                         <span id="heroCta1Txt">Pay Your Zakat</span>
                     </a>
@@ -997,7 +997,7 @@
                         </div>
                     </div>
                     <div class="text-center mt-3">
-                        <a href="{{ url('/donor/register') }}" class="btn-pub-primary w-100" style="justify-content:center;padding:14px;" id="calcPayBtn">
+                        <a href="{{ url('/pay') }}" class="btn-pub-primary w-100" style="justify-content:center;padding:14px;" id="calcPayBtn">
                             <i class="bi bi-heart-fill"></i> Pay This Zakat Online
                         </a>
                     </div>
@@ -1316,7 +1316,7 @@
         <h2 class="mb-3" id="ctaTitle">Your Zakat Can Change a Life</h2>
         <p class="mb-5 mx-auto" style="max-width:480px;" id="ctaDesc">Join thousands of Muslims across Bangladesh who are fulfilling their religious duty with complete transparency.</p>
         <div class="d-flex flex-wrap gap-3 justify-content-center">
-            <a href="{{ url('/donor/register') }}" class="btn-cta-white" id="ctaBtn1"><i class="bi bi-heart-fill"></i> Pay Zakat Now</a>
+            <a href="{{ url('/pay') }}" class="btn-cta-white" id="ctaBtn1"><i class="bi bi-heart-fill"></i> Pay Zakat Now</a>
             <a href="{{ url('/apply') }}" class="btn-cta-outline-white" id="ctaBtn2"><i class="bi bi-file-earmark-plus"></i> Apply for Aid</a>
         </div>
     </div>
@@ -1342,6 +1342,11 @@
         document.getElementById('netWealth').textContent   = fmt(net);
         document.getElementById('nisabStatus').textContent = net >= NISAB_BDT ? '✓ Nisab Met' : '✗ Below Nisab';
         document.getElementById('nisabStatus').style.background = net >= NISAB_BDT ? 'rgba(255,255,255,0.2)' : 'rgba(255,0,0,0.2)';
+        const payBtn = document.getElementById('calcPayBtn');
+        if (payBtn) {
+            const amt = Math.floor(zakat);
+            payBtn.setAttribute('href', "{{ url('/pay') }}" + (amt > 0 ? '?amount=' + amt : ''));
+        }
     }
 
     // ── Contact form prevent default (demo) ──
