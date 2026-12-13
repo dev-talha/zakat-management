@@ -60,6 +60,29 @@
                             <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
                         </button>
                     </form>
+
+                    <div class="mt-4 pt-3 text-center" style="border-top: 1px solid var(--czm-border);">
+                        <div class="small text-muted mb-2">Don't have an account? Register as:</div>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="{{ route('donor.register') }}" class="btn btn-sm btn-czm-outline">
+                                <i class="bi bi-heart me-1"></i>Donor
+                            </a>
+                            <a href="{{ route('public.beneficiary.register') }}" class="btn btn-sm btn-czm-outline">
+                                <i class="bi bi-hand-index-thumb me-1"></i>Beneficiary
+                            </a>
+                            <a href="{{ route('volunteer.register') }}" class="btn btn-sm btn-czm-outline">
+                                <i class="bi bi-person-badge me-1"></i>Volunteer
+                            </a>
+                            <a href="{{ route('organization.register') }}" class="btn btn-sm btn-czm-outline">
+                                <i class="bi bi-building me-1"></i>Organization
+                            </a>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{{ url('/') }}" class="small text-muted text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Home
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 
