@@ -19,16 +19,20 @@ class AdminOrganizationController extends Controller
             $query->where('status', $request->status);
         }
 
-        if ($request->has('search') && $request->search !== '') {
-            $query->where(function ($q) use ($request) {
-                $q->where('name_en', 'like', '%' . $request->search . '%')
-                  ->orWhere('name_bn', 'like', '%' . $request->search . '%')
-                  ->orWhere('org_code', 'like', '%' . $request->search . '%')
-                  ->orWhere('contact_mobile', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name_en', 'like', "%{$s}%")
+                  ->orWhere('name_bn', 'like', "%{$s}%")
+                  ->orWhere('org_code', 'like', "%{$s}%")
+                  ->orWhere('district', 'like', "%{$s}%")
+                  ->orWhere('contact_email', 'like', "%{$s}%")
+                  ->orWhere('contact_person_name', 'like', "%{$s}%")
+                  ->orWhere('contact_mobile', 'like', "%{$s}%");
             });
         }
 
-        $organizations = $query->orderBy('created_at', 'desc')->paginate(15);
+        $organizations = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
         return view('admin.organizations.index', compact('organizations'));
     }

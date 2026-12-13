@@ -69,6 +69,12 @@ Route::post('/organization/register', [\App\Http\Controllers\PublicOrganizationC
 Route::get('/organization/dashboard', [\App\Http\Controllers\PublicOrganizationController::class, 'dashboard'])
     ->middleware('auth')
     ->name('organization.dashboard');
+Route::put('/organization/profile', [\App\Http\Controllers\PublicOrganizationController::class, 'updateProfile'])
+    ->middleware('auth')
+    ->name('organization.profile.update');
+Route::post('/organization/volunteers/{volunteer}/status', [\App\Http\Controllers\PublicOrganizationController::class, 'updateVolunteerStatus'])
+    ->middleware('auth')
+    ->name('organization.volunteers.status');
 
 // ── Login redirect ──
 Route::get('/register', function () {

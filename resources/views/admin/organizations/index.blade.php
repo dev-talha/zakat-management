@@ -24,12 +24,16 @@
                     <select name="status" class="form-select">
                         <option value="">All Statuses</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>Verified</option>
                         <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                         <option value="suspended" {{ request('status') === 'suspended' ? 'selected' : '' }}>Suspended</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-czm-primary w-100"><i class="bi bi-search me-2"></i>Filter</button>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-czm-primary flex-grow-1"><i class="bi bi-search me-2"></i>Filter</button>
+                    @if(request('search') || request('status'))
+                    <a href="{{ route('admin.organizations.index') }}" class="btn btn-outline-secondary">Reset</a>
+                    @endif
                 </div>
             </form>
         </div>
@@ -71,8 +75,8 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            @if($org->status === 'active')
-                                <span class="badge-status active">Active</span>
+                            @if(in_array($org->status, ['active', 'verified']))
+                                <span class="badge-status active">{{ ucfirst($org->status) }}</span>
                             @elseif($org->status === 'pending')
                                 <span class="badge-status pending">Pending</span>
                             @elseif($org->status === 'suspended')
@@ -99,7 +103,7 @@
                                     <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-circle"></i></button>
                                 </form>
                                 @endif
-                                @if($org->status === 'active')
+                                @if(in_array($org->status, ['active', 'verified']))
                                 <form action="{{ route('admin.organizations.status', $org->id) }}" method="POST" class="d-inline ms-1">
                                     @csrf
                                     <input type="hidden" name="status" value="suspended">
