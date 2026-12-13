@@ -44,7 +44,10 @@
                     <div class="kv"><span class="k">Address</span><span class="v">{{ optional($b->household)->address ?? '-' }}</span></div>
                     <div class="kv"><span class="k">Requested Amount</span><span class="v">৳{{ number_format($case->requested_amount ?? 0) }}</span></div>
                     @if($case->assignedVolunteer)
-                    <div class="kv"><span class="k">Working Volunteer</span><span class="v">{{ $case->assignedVolunteer->name_en }}</span></div>
+                    <div class="kv"><span class="k">Primary Volunteer</span><span class="v">{{ $case->assignedVolunteer->name_en }}</span></div>
+                    @endif
+                    @if(isset($myAssignment) && $myAssignment)
+                    <div class="kv"><span class="k">Your Role</span><span class="v"><span class="badge {{ $myAssignment->role === 'primary' ? 'bg-success' : 'bg-secondary' }}">{{ ucfirst($myAssignment->role) }} Verifier</span></span></div>
                     @endif
                 </div>
 

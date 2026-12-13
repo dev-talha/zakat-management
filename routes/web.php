@@ -121,8 +121,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/volunteer/verifications/{case}/submit', [\App\Http\Controllers\VolunteerVerificationController::class, 'submit'])->name('volunteer.verifications.submit');
     Route::post('/volunteer/verifications/{case}/note', [\App\Http\Controllers\VolunteerVerificationController::class, 'note'])->name('volunteer.verifications.note');
 
-    // Organization admin — final verification (org-scoped)
+    // Organization admin — final verification & volunteer assignment (org-scoped)
     Route::get('/organization/verifications', [\App\Http\Controllers\OrgVerificationController::class, 'index'])->name('organization.verifications.index');
+    Route::post('/organization/cases/{case}/assign', [\App\Http\Controllers\OrgVerificationController::class, 'assignVolunteers'])->name('organization.cases.assign');
     Route::get('/organization/verifications/{verification}', [\App\Http\Controllers\OrgVerificationController::class, 'show'])->name('organization.verifications.show');
     Route::post('/organization/verifications/{verification}/finalize', [\App\Http\Controllers\OrgVerificationController::class, 'finalize'])->name('organization.verifications.finalize');
 });

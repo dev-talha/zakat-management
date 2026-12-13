@@ -47,6 +47,28 @@
                     @endif
                 </div>
 
+                @if(isset($allReports) && $allReports->count() > 1)
+                <div class="vf-card">
+                    <h5><i class="bi bi-people me-2" style="color:#3b82f6;"></i>All Volunteer Reports ({{ $allReports->count() }})</h5>
+                    @foreach($allReports as $rep)
+                    @php $rRole = $roleByVolunteer[$rep->volunteer_id] ?? 'volunteer'; @endphp
+                    <div class="p-3 mb-2 rounded" style="background:#f8fafc;border:1px solid #e5e7eb;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ optional($rep->volunteer)->name_en ?? 'Volunteer' }}</strong>
+                            <span class="badge {{ $rRole === 'primary' ? 'bg-success' : 'bg-secondary' }}">{{ ucfirst($rRole) }}</span>
+                        </div>
+                        <div class="small text-muted">
+                            Recommendation: <b class="text-dark text-capitalize">{{ str_replace('_', ' ', $rep->recommendation) }}</b>
+                            @if($rep->recommended_amount) · Recommended: <b>৳{{ number_format($rep->recommended_amount) }}</b> @endif
+                        </div>
+                        @if($rep->notes_bn)
+                        <div class="small mt-1">{{ $rep->notes_bn }}</div>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+                @endif
+
                 <div class="vf-card">
                     <h5><i class="bi bi-patch-check me-2" style="color:#059669;"></i>Final Decision</h5>
                     @if($final)

@@ -22,19 +22,26 @@ class VolunteerVerificationController extends Controller
     /** Resolve the active volunteer for the current user, or 403. */
     private function volunteer(): Volunteer
     {
-        $vol = Volunteer::where('user_id', Auth::id())->where('status', 'active')->first();
+        $vol = Volunteer::where('user_id', Auth::id())->whereIn('status', ['active', 'verified'])->first();
         abort_unless($vol, 403, 'Only active (verified) volunteers can access verifications.');
-        abort_unless($vol->primary_area_id, 403, 'No coverage area is assigned to your volunteer profile.');
         return $vol;
     }
 
-    /** Union isolation guard — the case must belong to the volunteer's union. */
+    /** Allow if assigned to this volunteer (Primary/Secondary), or unassigned in same union. */
     private function authorizeUnion(CaseRecord $case, Volunteer $vol): void
     {
+        $isAssigned = $case->assignments()->where('volunteer_id', $vol->id)->exists()
+            || (int) $case->assigned_volunteer_id === (int) $vol->id;
+
+        if ($isAssigned) {
+            return;
+        }
+
+        $hasAnyAssignments = $case->assignments()->exists();
         abort_unless(
-            $case->beneficiary && (int) $case->beneficiary->geo_area_id === (int) $vol->primary_area_id,
+            ! $hasAnyAssignments && $vol->primary_area_id && $case->beneficiary && (int) $case->beneficiary->geo_area_id === (int) $vol->primary_area_id,
             403,
-            'This application belongs to another union.'
+            'This application is assigned to another volunteer or belongs to another area.'
         );
     }
 
@@ -42,8 +49,17 @@ class VolunteerVerificationController extends Controller
     {
         $vol = $this->volunteer();
 
-        $cases = CaseRecord::with(['beneficiary.household', 'beneficiary.geoArea', 'assignedVolunteer.user'])
-            ->whereHas('beneficiary', fn ($q) => $q->where('geo_area_id', $vol->primary_area_id))
+        $cases = CaseRecord::with(['beneficiary.household', 'beneficiary.geoArea', 'assignedVolunteer.user', 'assignments'])
+            ->where(function ($q) use ($vol) {
+                $q->whereHas('assignments', fn ($aq) => $aq->where('volunteer_id', $vol->id))
+                  ->orWhere('assigned_volunteer_id', $vol->id);
+                if ($vol->primary_area_id) {
+                    $q->orWhere(function ($uq) use ($vol) {
+                        $uq->whereDoesntHave('assignments')
+                           ->whereHas('beneficiary', fn ($bq) => $bq->where('geo_area_id', $vol->primary_area_id));
+                    });
+                }
+            })
             ->orderByDesc('created_at')
             ->paginate(15);
 
@@ -55,16 +71,17 @@ class VolunteerVerificationController extends Controller
         $vol = $this->volunteer();
         $this->authorizeUnion($case, $vol);
 
-        // Claim: first union volunteer to open an unassigned case becomes the worker.
-        if (! $case->assigned_volunteer_id) {
+        // Only auto-claim if no org-admin assignments exist yet
+        if (! $case->assigned_volunteer_id && ! $case->assignments()->exists()) {
             $case->update(['assigned_volunteer_id' => $vol->id]);
         }
 
-        $case->load(['beneficiary.household', 'beneficiary.geoArea', 'assignedVolunteer.user', 'notes.author']);
-        $verification = ZakatVerification::where('case_id', $case->id)->latest()->first();
+        $case->load(['beneficiary.household', 'beneficiary.geoArea', 'assignedVolunteer.user', 'assignments.volunteer', 'notes.author']);
+        $verification = ZakatVerification::where('case_id', $case->id)->where('volunteer_id', $vol->id)->latest()->first();
+        $myAssignment = $case->assignments->firstWhere('volunteer_id', $vol->id);
         $activities = $this->activityFor($case);
 
-        return view('public.volunteer.verifications.show', compact('case', 'vol', 'verification', 'activities'));
+        return view('public.volunteer.verifications.show', compact('case', 'vol', 'verification', 'myAssignment', 'activities'));
     }
 
     public function submit(Request $request, CaseRecord $case)
@@ -87,7 +104,9 @@ class VolunteerVerificationController extends Controller
         $case->stage = in_array($data['recommendation'], ['approve', 'reject', 'reduce_amount'])
             ? 'supervisor_review'
             : 'field_verification';
-        $case->assigned_volunteer_id = $vol->id;
+        if (! $case->assigned_volunteer_id) {
+            $case->assigned_volunteer_id = $vol->id;
+        }
         $case->save();
 
         $case->beneficiary->update(['status' => 'under_review']);

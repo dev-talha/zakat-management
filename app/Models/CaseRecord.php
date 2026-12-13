@@ -38,6 +38,11 @@ class CaseRecord extends Model
         return $this->belongsTo(Volunteer::class, 'assigned_volunteer_id');
     }
 
+    public function assignments()
+    {
+        return $this->hasMany(CaseVolunteerAssignment::class, 'case_id');
+    }
+
     public function beneficiary()
     {
         return $this->belongsTo(Beneficiary::class);
