@@ -431,31 +431,47 @@
         <a href="{{ url('/pay') }}" style="background: var(--pub-primary); color: white; text-align: center; margin-top: 8px;">Give Zakat →</a>
     </div>
 
-    {{-- Main Content --}}
-    <div class="pub-page">
+    {{-- Floating Corner Toast Alerts --}}
+    @if(session('success') || session('error'))
+    <div id="pubToastWrap" style="position:fixed;top:84px;right:20px;z-index:1080;max-width:410px;width:calc(100% - 40px);display:flex;flex-direction:column;gap:10px;">
         @if(session('success'))
-        <div class="container pt-4">
-            <div class="pub-alert pub-alert-success" style="justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <div>{{ session('success') }}</div>
-                </div>
-                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.container').remove()"></button>
+        <div class="pub-alert pub-alert-success shadow-lg m-0" style="justify-content:space-between;animation:pubToastIn 0.25s ease;backdrop-filter:blur(8px);">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
+                <div style="font-size:0.88rem;line-height:1.45;">{{ session('success') }}</div>
             </div>
+            <button type="button" class="btn-close flex-shrink-0 ms-2" aria-label="Close" onclick="dismissPubToast(this.closest('.pub-alert'))"></button>
         </div>
         @endif
         @if(session('error'))
-        <div class="container pt-4">
-            <div class="pub-alert pub-alert-error" style="justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <i class="bi bi-exclamation-circle-fill"></i>
-                    <div>{{ session('error') }}</div>
-                </div>
-                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.container').remove()"></button>
+        <div class="pub-alert pub-alert-error shadow-lg m-0" style="justify-content:space-between;animation:pubToastIn 0.25s ease;backdrop-filter:blur(8px);">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0"></i>
+                <div style="font-size:0.88rem;line-height:1.45;">{{ session('error') }}</div>
             </div>
+            <button type="button" class="btn-close flex-shrink-0 ms-2" aria-label="Close" onclick="dismissPubToast(this.closest('.pub-alert'))"></button>
         </div>
         @endif
+    </div>
+    <style>
+        @keyframes pubToastIn { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+    </style>
+    <script>
+        function dismissPubToast(el) {
+            if (!el) return;
+            el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            el.style.opacity = '0';
+            el.style.transform = 'translateX(24px)';
+            setTimeout(() => el.remove(), 300);
+        }
+        setTimeout(() => {
+            document.querySelectorAll('#pubToastWrap .pub-alert').forEach(dismissPubToast);
+        }, 6000);
+    </script>
+    @endif
 
+    {{-- Main Content --}}
+    <div class="pub-page">
         @yield('content')
     </div>
 

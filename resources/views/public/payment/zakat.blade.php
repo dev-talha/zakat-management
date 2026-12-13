@@ -284,6 +284,15 @@
             btn.style.cursor = 'wait';
             btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Connecting to Payment Gateway...';
         }
+        const overlay = document.getElementById('payLoadingOverlay');
+        if (overlay) overlay.style.display = 'flex';
     });
 </script>
+<div id="payLoadingOverlay" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,0.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:20px;padding:32px 36px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.2);max-width:340px;width:90%;">
+        <div class="spinner-border text-success mb-3" style="width:3rem;height:3rem;border-width:0.28em;" role="status"></div>
+        <h6 class="fw-bold mb-1" style="color:#111827;">Connecting to Gateway…</h6>
+        <p class="text-muted mb-0" style="font-size:0.84rem;">Please wait while we securely redirect you to the payment portal.</p>
+    </div>
+</div>
 @endpush
