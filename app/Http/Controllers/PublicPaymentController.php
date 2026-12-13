@@ -307,7 +307,7 @@ class PublicPaymentController extends Controller
     }
 
     /**
-     * Helper to attribute referral credit to Partner Org or Volunteer.
+     * Helper to attribute referral credit to Partner Org or Volunteer (and parent Org).
      */
     private function attributeReferralCredit(Collection $collection): void
     {
@@ -316,8 +316,18 @@ class PublicPaymentController extends Controller
                 Organization::where('referral_code', $collection->referral_code)->increment('total_collected_via_referral', $collection->amount);
                 Organization::where('referral_code', $collection->referral_code)->increment('total_donors_via_referral');
             } elseif ($collection->referral_type === 'volunteer') {
-                Volunteer::where('referral_code', $collection->referral_code)->increment('total_collected_via_referral', $collection->amount);
-                Volunteer::where('referral_code', $collection->referral_code)->increment('total_donors_via_referral');
+                $volunteer = Volunteer::where('referral_code', $collection->referral_code)->first();
+                if ($volunteer) {
+                    $volunteer->increment('total_collected_via_referral', $collection->amount);
+                    $volunteer->increment('total_donors_via_referral');
+
+                    if ($volunteer->organization_id) {
+                        Organization::where('id', $volunteer->organization_id)
+                            ->increment('total_collected_via_referral', $collection->amount);
+                        Organization::where('id', $volunteer->organization_id)
+                            ->increment('total_donors_via_referral');
+                    }
+                }
             }
         }
     }
