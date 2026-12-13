@@ -105,7 +105,7 @@
                                         <i class="bi bi-check-circle-fill check-icon"></i>
                                     </div>
                                     <div class="gateway-logo-box">
-                                        <img src="{{ asset('sslcommerz.svg') }}" alt="SSLCommerz">
+                                        <img src="{{ asset('sslcommerz-logo.png') }}" alt="SSLCommerz">
                                     </div>
                                     <div>
                                         <span class="gateway-title">SSLCommerz</span>
