@@ -12,39 +12,6 @@
     }
     .reg-hero h1 { font-size: clamp(1.8rem,3vw,2.4rem); font-weight: 800; color: #111827; }
     .reg-hero p  { color: #6b7280; font-size: 1rem; }
-    .reg-steps {
-        display: flex;
-        gap: 0;
-        background: white;
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        overflow: hidden;
-        margin-bottom: 32px;
-    }
-    .reg-step {
-        flex: 1;
-        padding: 16px 20px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        border-right: 1px solid #e5e7eb;
-        position: relative;
-    }
-    .reg-step:last-child { border-right: none; }
-    .reg-step.active { background: #f0fdf4; }
-    .reg-step.active .step-n { background: #10b981; color: white; }
-    .reg-step.done .step-n { background: #059669; color: white; }
-    .reg-step .step-n {
-        width: 32px; height: 32px;
-        border-radius: 50%;
-        background: #e5e7eb;
-        color: #9ca3af;
-        display: flex; align-items: center; justify-content: center;
-        font-weight: 700; font-size: 0.85rem;
-        flex-shrink: 0;
-    }
-    .reg-step .step-info .step-title { font-weight: 700; font-size: 0.85rem; color: #111827; }
-    .reg-step .step-info .step-sub   { font-size: 0.75rem; color: #9ca3af; }
     .form-section {
         background: white;
         border: 1px solid #e5e7eb;
@@ -118,31 +85,6 @@
         <div class="row g-5">
             {{-- Form --}}
             <div class="col-lg-8">
-                {{-- Steps --}}
-                <div class="reg-steps mb-4">
-                    <div class="reg-step active">
-                        <div class="step-n">1</div>
-                        <div class="step-info">
-                            <div class="step-title">Personal Info</div>
-                            <div class="step-sub">Basic details</div>
-                        </div>
-                    </div>
-                    <div class="reg-step">
-                        <div class="step-n">2</div>
-                        <div class="step-info">
-                            <div class="step-title">Account Setup</div>
-                            <div class="step-sub">Login credentials</div>
-                        </div>
-                    </div>
-                    <div class="reg-step">
-                        <div class="step-n">3</div>
-                        <div class="step-info">
-                            <div class="step-title">Verification</div>
-                            <div class="step-sub">Identity & OTP</div>
-                        </div>
-                    </div>
-                </div>
-
                 @if($errors->any())
                 <div class="pub-alert pub-alert-error mb-4">
                     <i class="bi bi-exclamation-circle-fill"></i>
@@ -172,7 +114,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <label class="pub-form-label">Full Name (Bengali)</label>
-                                <input type="text" name="name_bn" class="pub-form-control" value="{{ old('name_bn') }}" placeholder="e.g. Mohammed Rahman">
+                                <input type="text" name="name_bn" class="pub-form-control" value="{{ old('name_bn') }}" placeholder="e.g. মোহাম্মদ রহমান">
                             </div>
                             <div class="col-sm-6">
                                 <label class="pub-form-label">Mobile Number *</label>
@@ -226,39 +168,15 @@
                         </div>
                     </div>
 
-                    {{-- Zakat Preferences --}}
-                    <div class="form-section mb-4">
-                        <div class="form-section-title">
-                            <i class="bi bi-sliders"></i> Preferences (Optional)
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label class="pub-form-label">Preferred Payment Method</label>
-                                <div class="d-flex flex-wrap gap-3">
-                                    @foreach([['bkash','bKash','#e2136e'],['nagad','Nagad','#f97316'],['rocket','Rocket','#7c3aed'],['bank','Bank Transfer','#0d6e3f']] as $pm)
-                                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.875rem;font-weight:600;transition:all 0.2s;" id="pmLabel_{{ $pm[0] }}"
-                                        onmouseover="this.style.borderColor='{{ $pm[2] }}'" onmouseout="highlightChecked()">
-                                        <input type="radio" name="preferred_payment" value="{{ $pm[0] }}" onchange="highlightChecked()" {{ old('preferred_payment') == $pm[0] ? 'checked' : '' }}>
-                                        <span style="width:8px;height:8px;border-radius:50%;background:{{ $pm[2] }};display:inline-block;"></span>
-                                        {{ $pm[1] }}
-                                    </label>
-                                    @endforeach
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div style="display:flex;align-items:flex-start;gap:10px;">
-                                    <input type="checkbox" name="anonymous_default" id="anonCheck" value="1" style="margin-top:3px;accent-color:#10b981;" {{ old('anonymous_default') ? 'checked' : '' }}>
-                                    <label for="anonCheck" style="font-size:0.875rem;color:#374151;cursor:pointer;">
-                                        <strong>Keep my donations anonymous</strong><br>
-                                        <span style="color:#9ca3af;font-size:0.8rem;">Your name will not be shown on public records or beneficiary receipts.</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Terms & Submit --}}
+                    {{-- Privacy & Terms --}}
                     <div class="form-section">
+                        <div class="mb-3 pb-3" style="display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #f3f4f6;">
+                            <input type="checkbox" name="anonymous_default" id="anonCheck" value="1" style="margin-top:3px;accent-color:#10b981;" {{ old('anonymous_default') ? 'checked' : '' }}>
+                            <label for="anonCheck" style="font-size:0.875rem;color:#374151;cursor:pointer;">
+                                <strong>Keep my donations anonymous</strong><br>
+                                <span style="color:#9ca3af;font-size:0.8rem;">Your name will not be shown on public leaderboards or beneficiary receipts.</span>
+                            </label>
+                        </div>
                         <div class="mb-3" style="display:flex;align-items:flex-start;gap:10px;">
                             <input type="checkbox" id="terms" required style="margin-top:3px;accent-color:#10b981;">
                             <label for="terms" style="font-size:0.875rem;color:#374151;cursor:pointer;">
@@ -322,13 +240,6 @@
     function togglePass(id) {
         const inp = document.getElementById(id);
         inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-    function highlightChecked() {
-        document.querySelectorAll('[id^="pmLabel_"]').forEach(lbl => {
-            const radio = lbl.querySelector('input[type="radio"]');
-            lbl.style.borderColor = radio.checked ? '#10b981' : '#e5e7eb';
-            lbl.style.background  = radio.checked ? '#f0fdf4' : 'white';
-        });
     }
 
     function applyPageTranslations(lang) {}
