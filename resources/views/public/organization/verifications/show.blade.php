@@ -47,6 +47,11 @@
                     @endif
                 </div>
 
+                @include('partials.gov-allowance-card', [
+                    'beneficiary' => $b,
+                    'checkRoute' => route('organization.verifications.check_gov', $verification),
+                ])
+
                 @if(isset($allReports) && $allReports->count() > 1)
                 <div class="vf-card">
                     <h5><i class="bi bi-people me-2" style="color:#3b82f6;"></i>All Volunteer Reports ({{ $allReports->count() }})</h5>

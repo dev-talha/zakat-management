@@ -260,6 +260,13 @@ class PublicBeneficiaryController extends Controller
             'address'        => $step2Data['address'] ?? null,
         ]);
 
+        // Auto-check BD Gov Social Safety Net Allowances by NID (Mock or Live DSS API)
+        try {
+            app(\App\Services\GovAllowanceService::class)->checkAndSave($beneficiary);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('GovAllowance auto-check skipped: ' . $e->getMessage());
+        }
+
         // Auto-create CaseRecord for Assessment
         CaseRecord::create([
             'case_no'          => CaseRecord::generateCaseNo(),

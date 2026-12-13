@@ -51,6 +51,11 @@
                     @endif
                 </div>
 
+                @include('partials.gov-allowance-card', [
+                    'beneficiary' => $b,
+                    'checkRoute' => route('volunteer.verifications.check_gov', $case),
+                ])
+
                 {{-- Verification form --}}
                 <div class="vf-card">
                     <h5><i class="bi bi-clipboard-check me-2" style="color:#059669;"></i>Initial Verification</h5>

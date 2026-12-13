@@ -318,4 +318,16 @@ class OrgVerificationController extends Controller
         return redirect()->route('organization.verifications.index')
             ->with('success', 'Final verification recorded: ' . strtoupper($data['decision']) . '.');
     }
+
+    public function checkGovAllowance(ZakatVerification $verification)
+    {
+        $org = $this->organization();
+        $this->authorizeOrg($verification, $org);
+
+        if ($verification->beneficiary) {
+            app(\App\Services\GovAllowanceService::class)->checkAndSave($verification->beneficiary);
+        }
+
+        return back()->with('success', 'BD Gov allowance status checked for this applicant.');
+    }
 }

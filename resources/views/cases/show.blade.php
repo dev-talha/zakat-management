@@ -63,6 +63,12 @@
                 <p>{{ $case->description ?: 'No description provided.' }}</p>
             </div>
         </div>
+        <div class="glass-card mb-3 p-3">
+            @include('partials.gov-allowance-card', [
+                'beneficiary' => $case->beneficiary,
+                'checkRoute' => route('cases.check_gov', $case),
+            ])
+        </div>
         <div class="glass-card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h6 class="mb-0">Follow-Ups</h6>

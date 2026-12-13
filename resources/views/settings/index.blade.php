@@ -164,6 +164,26 @@
                                 <input type="number" step="0.01" max="1" min="0" name="ai__confidence_threshold" class="form-control" value="{{ Setting::getValue('ai', 'confidence_threshold', '0.85') }}">
                                 <div class="form-text text-muted">0.0 to 1.0. Minimum confidence required for AI auto-approval.</div>
                             </div>
+
+                            <div class="col-12 mt-4">
+                                <h6 class="border-bottom pb-2 text-info"><i class="bi bi-bank2 me-2"></i>BD Gov Social Safety Net / ভাতা API (NID-Based Lookup)</h6>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Allowance Lookup Driver</label>
+                                <select name="gov_allowance__driver" class="form-select">
+                                    <option value="mock" {{ Setting::getValue('gov_allowance', 'driver', config('gov_allowance.driver', 'mock')) === 'mock' ? 'selected' : '' }}>Mock / Demo Simulator (Academic)</option>
+                                    <option value="api" {{ Setting::getValue('gov_allowance', 'driver', config('gov_allowance.driver', 'mock')) === 'api' ? 'selected' : '' }}>Live BD Gov / DSS REST API</option>
+                                </select>
+                                <div class="form-text text-muted">Switch to Live API when DSS / Gov endpoint is available.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Gov Allowance API Endpoint URL</label>
+                                <input type="url" name="gov_allowance__api_url" class="form-control" value="{{ Setting::getValue('gov_allowance', 'api_url', config('gov_allowance.api_url')) }}" placeholder="https://api.dss.gov.bd/v1/allowances/lookup">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Gov API Bearer Key</label>
+                                <input type="password" name="gov_allowance__api_key" class="form-control" value="{{ Setting::getValue('gov_allowance', 'api_key', config('gov_allowance.api_key')) }}" placeholder="Optional API token">
+                            </div>
                         </div>
                     </div>
 

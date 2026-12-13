@@ -69,6 +69,15 @@ class CaseController extends Controller
         return back()->with('success', $orgId ? 'Case assigned to partner organization.' : 'Case returned to unassigned pool.');
     }
 
+    public function checkGovAllowance(CaseRecord $case)
+    {
+        if ($case->beneficiary) {
+            app(\App\Services\GovAllowanceService::class)->checkAndSave($case->beneficiary);
+        }
+
+        return back()->with('success', 'BD Gov allowance status checked via NID.');
+    }
+
     public function edit(CaseRecord $case) { return view('cases.edit', compact('case')); }
 
     public function update(Request $request, CaseRecord $case)

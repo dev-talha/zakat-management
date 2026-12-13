@@ -120,12 +120,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/volunteer/verifications/{case}', [\App\Http\Controllers\VolunteerVerificationController::class, 'show'])->name('volunteer.verifications.show');
     Route::post('/volunteer/verifications/{case}/submit', [\App\Http\Controllers\VolunteerVerificationController::class, 'submit'])->name('volunteer.verifications.submit');
     Route::post('/volunteer/verifications/{case}/note', [\App\Http\Controllers\VolunteerVerificationController::class, 'note'])->name('volunteer.verifications.note');
+    Route::post('/volunteer/verifications/{case}/check-gov-allowance', [\App\Http\Controllers\VolunteerVerificationController::class, 'checkGovAllowance'])->name('volunteer.verifications.check_gov');
 
     // Organization admin — final verification & volunteer assignment (org-scoped)
     Route::get('/organization/verifications', [\App\Http\Controllers\OrgVerificationController::class, 'index'])->name('organization.verifications.index');
     Route::post('/organization/cases/{case}/assign', [\App\Http\Controllers\OrgVerificationController::class, 'assignVolunteers'])->name('organization.cases.assign');
     Route::get('/organization/verifications/{verification}', [\App\Http\Controllers\OrgVerificationController::class, 'show'])->name('organization.verifications.show');
     Route::post('/organization/verifications/{verification}/finalize', [\App\Http\Controllers\OrgVerificationController::class, 'finalize'])->name('organization.verifications.finalize');
+    Route::post('/organization/verifications/{verification}/check-gov-allowance', [\App\Http\Controllers\OrgVerificationController::class, 'checkGovAllowance'])->name('organization.verifications.check_gov');
 });
 
 // ── Public Information Pages ──
@@ -159,6 +161,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('cases', CaseController::class);
     Route::post('cases/{case}/advance', [CaseController::class, 'advanceStage'])->name('cases.advance');
     Route::post('cases/{case}/assign-organization', [CaseController::class, 'assignOrganization'])->name('cases.assign_organization');
+    Route::post('cases/{case}/check-gov-allowance', [CaseController::class, 'checkGovAllowance'])->name('cases.check_gov');
 
     // Collections
     Route::resource('collections', CollectionController::class);

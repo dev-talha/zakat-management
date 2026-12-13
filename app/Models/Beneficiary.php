@@ -45,6 +45,7 @@ class Beneficiary extends Model
         'total_assets_value', 'total_liabilities',
         'medical_status', 'disability_flag', 'disability_type',
         'education_level', 'employment_status', 'vulnerability_score', 'ai_score', 'ai_verification_status', 'ai_notes',
+        'gov_allowances_json', 'gov_allowance_checked_at',
         'zakat_category', 'status', 'blacklist_flag', 'watchlist_flag',
         'duplicate_confidence_score', 'rejection_reason', 'branch_id', 'geo_area_id',
 
@@ -66,6 +67,8 @@ class Beneficiary extends Model
     {
         return [
             'dob' => 'date',
+            'gov_allowances_json' => 'array',
+            'gov_allowance_checked_at' => 'datetime',
             'disability_flag' => 'boolean',
             'blacklist_flag' => 'boolean',
             'watchlist_flag' => 'boolean',

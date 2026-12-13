@@ -189,6 +189,18 @@ class VolunteerVerificationController extends Controller
         return back()->with('success', 'Note added.');
     }
 
+    public function checkGovAllowance(CaseRecord $case)
+    {
+        $vol = $this->volunteer();
+        $this->authorizeUnion($case, $vol);
+
+        if ($case->beneficiary) {
+            app(\App\Services\GovAllowanceService::class)->checkAndSave($case->beneficiary);
+        }
+
+        return back()->with('success', 'BD Gov allowance status checked for this applicant.');
+    }
+
     private function activityFor(CaseRecord $case)
     {
         return Activity::where('subject_type', CaseRecord::class)
