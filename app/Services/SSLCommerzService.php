@@ -87,7 +87,8 @@ class SSLCommerzService
 
         try {
             $response = Http::asForm()
-                ->timeout(30)
+                ->connectTimeout(6)
+                ->timeout(20)
                 ->post($initUrl, $postData);
 
             if (! $response->successful()) {
@@ -109,6 +110,12 @@ class SSLCommerzService
             $failedReason = $result['failedreason'] ?? 'SSLCommerz session creation failed.';
             Log::error('SSLCommerz initiate unsuccessful', ['reason' => $failedReason, 'response' => $result]);
             throw new \Exception($failedReason);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            Log::error('SSLCommerz connection error: ' . $e->getMessage());
+            $msg = $this->isSandbox
+                ? 'SSLCommerz Sandbox Server is currently down or unreachable. Please try again later or use bKash Checkout instead. (SSLCommerz স্যান্ডবক্স সার্ভারটি এই মুহূর্তে ডাউন রয়েছে।)'
+                : 'Unable to connect to SSLCommerz payment gateway right now. Please try again in a moment.';
+            throw new \Exception($msg);
         } catch (\Throwable $e) {
             Log::error('SSLCommerz initiation exception: ' . $e->getMessage());
             throw $e;
